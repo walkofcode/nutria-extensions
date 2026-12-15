@@ -1,0 +1,20 @@
+name: Trial
+on:
+  push:
+    branches: [list-trial]
+  pull_request:
+permissions: {}
+jobs:
+  with-environment:
+    runs-on: ubuntu-latest
+    environment: publish
+    steps:
+      - run: if [ -z "$KEY" ]; then echo "secret empty"; else echo "secret present"; fi
+        env:
+          KEY: ${{ secrets.EXTENSIONS_SIGNING_KEY }}
+  without-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - run: if [ -z "$KEY" ]; then echo "secret empty"; else echo "secret present"; fi
+        env:
+          KEY: ${{ secrets.EXTENSIONS_SIGNING_KEY }}
