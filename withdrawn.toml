@@ -1,0 +1,7 @@
+# The versions no one should run any more, each with why, which every user of it reads. The next
+# list published says what this file says: a version taken out of it stands again.
+#
+# [[withdrawn]]
+# extension = "linear"
+# version = "1.2.3"
+# why = "It can write a comment twice. 1.2.4 doesn't."

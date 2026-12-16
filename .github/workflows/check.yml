@@ -1,0 +1,31 @@
+# Every change: each extension can be published as it is or as its next version, and its tests
+# pass. Nothing here asks for the `publish` environment, so nothing here can sign.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          token: ${{ github.token }}
+      - name: Check and test each extension
+        run: |
+          set -euo pipefail
+          for manifest in */extension.toml; do
+            folder="${manifest%/*}"
+            nutria-ext check "$folder" "$LAST"
+            nutria-ext test "$folder"
+          done

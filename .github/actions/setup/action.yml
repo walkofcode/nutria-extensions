@@ -1,0 +1,42 @@
+name: Set up
+description: Puts nutria-ext on the PATH and the last list published in RUNNER_TEMP
+inputs:
+  token:
+    description: A token that reads this repository's releases
+    required: true
+runs:
+  using: composite
+  steps:
+    # Pinned by its SHA-256, not only by its tag: what runs here is what was reviewed.
+    - name: Get nutria-ext
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        read -r tag sha256 < "$GITHUB_ACTION_PATH/nutria-ext"
+        mkdir -p "$RUNNER_TEMP/bin"
+        tool="$RUNNER_TEMP/bin/nutria-ext"
+        gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+          --pattern nutria-ext-aarch64-apple-darwin --output "$tool"
+        echo "$sha256  $tool" | shasum -a 256 --check
+        chmod +x "$tool"
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+    # LAST says which list is the last one: there is none only while nothing but prereleases
+    # was ever published. Any other failure to get it stops here, so a list is never started over.
+    - name: Get the last list
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        published="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+          --jq '.[] | select((.draft or .prerelease) | not) | .tag_name')"
+        if [ -z "$published" ]; then
+          echo "LAST=--first" >> "$GITHUB_ENV"
+          exit
+        fi
+        gh release download --repo "$GITHUB_REPOSITORY" \
+          --pattern extensions.list --output "$RUNNER_TEMP/last.list"
+        echo "LAST=--list=$RUNNER_TEMP/last.list" >> "$GITHUB_ENV"
