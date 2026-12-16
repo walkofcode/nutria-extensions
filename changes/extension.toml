@@ -1,0 +1,34 @@
+# Changes shows a chat's checkout as git sees it: each file changed since the last commit, with
+# what was added and removed and its hunks. It only reads: no git command it runs writes the
+# repository, its index or a ref.
+id = "changes"
+name = "Changes"
+description = { en = "The files changed in a chat's folder, line by line.", es = "Los archivos cambiados en la carpeta de un chat, línea por línea." }
+version = "0.2.0"
+api = 1
+ui = 2
+level = "script"
+
+[placement]
+requires = { nutria = ">=0.2.0" }
+
+[permissions]
+chats = ["read"]
+process = ["git"]
+events = ["turn.ended"]
+
+[[contributes.panel]]
+id = "files"
+title = { en = "Changes", es = "Cambios" }
+scope = "chat"
+render = "render_files"
+
+[settings.show_untracked]
+label = { en = "Show new files Git doesn't track", es = "Mostrar archivos nuevos que Git no sigue" }
+type = "checkbox"
+default = true
+
+[[hooks]]
+event = "turn.ended"
+run = "on_turn_end"
+on_error = "pass"

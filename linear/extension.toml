@@ -1,0 +1,80 @@
+# Linear shows your Linear issues and links chats to them. It runs on one machine, which keeps
+# your personal API key and syncs; other machines read its issues through their link to it, and
+# their chats reach Linear's tools through Nutria, so no app or agent holds the key.
+id = "linear"
+name = "Linear"
+description = { en = "Your Linear issues beside the chats that work on them, and comments to send from there.", es = "Tus issues de Linear junto a los chats que trabajan en ellos, y comentarios para enviar desde ahí." }
+version = "0.2.0"
+api = 1
+ui = 3
+level = "script"
+
+[placement]
+mode = "one"
+requires = { nutria = ">=0.2.0" }
+
+[permissions]
+network = ["api.linear.app", "mcp.linear.app"]
+secrets = ["token"]
+mcp_attach = true
+automatic_writes = true
+chats = ["read", "cards"]
+events = ["chat.created", "turn.ended"]
+needs_you = true
+
+[secrets.token]
+label = { en = "Personal API key", es = "Clave de API personal" }
+description = { en = "In Linear: Settings, Security & access, Personal API keys", es = "En Linear: Settings, Security & access, Personal API keys" }
+
+[agent_tools]
+kind = "mcp"
+server = { url = "https://mcp.linear.app/mcp", auth = "secret:token" }
+note = "This chat works on a Linear issue; read and update it with the Linear tools."
+
+[[contributes.panel]]
+id = "issue"
+title = { en = "Linear", es = "Linear" }
+scope = "chat"
+render = "render_issue"
+
+[[contributes.chat_card]]
+id = "card"
+title = { en = "Linear issue", es = "Issue de Linear" }
+scope = "chat"
+
+[[contributes.command]]
+id = "sync"
+run = "sync_now"
+
+# Ticks New chat and Close chat offer for a chat linked to an issue, unticked each time: the
+# app replaces {reference} with the issue's id.
+[[contributes.start_offer]]
+id = "start-work"
+title = { en = "Move {reference} to In progress", es = "Pasar {reference} a En curso" }
+run = "start_work"
+
+[[contributes.close_offer]]
+id = "mark-done"
+title = { en = "Mark {reference} done", es = "Marcar {reference} como hecho" }
+run = "mark_done"
+
+[[jobs]]
+id = "sync"
+every = "60s"
+run = "sync"
+
+[[hooks]]
+event = "chat.created"
+run = "on_chat_created"
+on_error = "pass"
+
+[[hooks]]
+event = "turn.ended"
+run = "on_turn_end"
+on_error = "pass"
+
+[settings.teams]
+label = { en = "Other teams", es = "Otros equipos" }
+description = { en = "Teams whose open issues are listed besides yours, by key: ENG, OPS", es = "Equipos cuyos issues abiertos se listan además de los tuyos, por clave: ENG, OPS" }
+type = "text"
+default = ""
