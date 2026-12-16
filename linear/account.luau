@@ -21,8 +21,11 @@ local function settle(kept)
 end
 
 -- Keeps that Linear refused the key set at `set_at`: one item needs you, and the key is not
--- sent again.
+-- sent again. Another key refused gets an item of its own: the last one's may be done or skipped.
 local function refused(kept, set_at)
+	if kept.refused ~= set_at then
+		settle(kept)
+	end
 	kept.refused = set_at
 	kept.key_at = nil
 	kept.name = nil
