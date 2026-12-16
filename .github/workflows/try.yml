@@ -1,0 +1,22 @@
+# A try, never merged: whether a branch or a pull request can use the signing key. Each job only
+# says whether it was given nothing.
+name: Try
+on:
+  push:
+    branches: [try-the-secret]
+  pull_request:
+permissions: {}
+jobs:
+  plain:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          KEY: ${{ secrets.EXTENSIONS_SIGNING_KEY }}
+        run: if [ -z "$KEY" ]; then echo "the secret is empty"; else echo "the secret is there"; exit 1; fi
+  asks-for-publish:
+    runs-on: ubuntu-latest
+    environment: publish
+    steps:
+      - env:
+          KEY: ${{ secrets.EXTENSIONS_SIGNING_KEY }}
+        run: if [ -z "$KEY" ]; then echo "the secret is empty"; else echo "the secret is there"; exit 1; fi
