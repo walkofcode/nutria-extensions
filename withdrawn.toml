@@ -5,3 +5,8 @@
 # extension = "linear"
 # version = "1.2.3"
 # why = "It can write a comment twice. 1.2.4 doesn't."
+
+[[withdrawn]]
+extension = "changes"
+version = "0.2.0"
+why = "This is a trial of withdrawing a version. Nothing is wrong with it, and it will be offered again."
