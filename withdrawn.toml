@@ -5,3 +5,8 @@
 # extension = "linear"
 # version = "1.2.3"
 # why = "It can write a comment twice. 1.2.4 doesn't."
+
+[[withdrawn]]
+extension = "linear"
+version = "0.2.0"
+why = "Its MCP path is no longer served. 0.3.0 reaches Linear's tools through Nutria."
