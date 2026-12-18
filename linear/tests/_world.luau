@@ -162,15 +162,54 @@ function world.chat(reference)
 	return chat
 end
 
--- Linear's extension started by `t` against `linear` and `chat`, its key set.
-function world.start(t, linear, chat, storage)
+-- Linear's MCP server, listing `tools` (each `{ name, description, inputSchema, annotations }`)
+-- `per_page` at a time. `results` answers a tool's call by its name, given its arguments; `asked`
+-- keeps each call as Nutria was asked it; `fail`, set by a test, raises Nutria's error words.
+function world.mcp(tools)
+	local mcp = { tools = tools, results = {}, asked = {}, per_page = 100, fail = nil }
+	function mcp.answer(call)
+		table.insert(mcp.asked, call)
+		local failed = mcp.fail and mcp.fail(call)
+		if failed then
+			error(failed, 0)
+		end
+		if call.method == "tools/list" then
+			local from = tonumber(call.params and call.params.cursor) or 1
+			local page = {}
+			for i = from, math.min(#mcp.tools, from + mcp.per_page - 1) do
+				table.insert(page, mcp.tools[i])
+			end
+			local next_from = from + mcp.per_page
+			return { tools = page, nextCursor = if next_from <= #mcp.tools then tostring(next_from) else nil }
+		end
+		local result = mcp.results[call.params.name]
+		if not result then
+			error(`mcp.linear.app: Unknown tool: {call.params.name}`, 0)
+		end
+		return result(call.params.arguments)
+	end
+	-- How many times `method` was asked.
+	function mcp.count(method)
+		local n = 0
+		for _, asked in mcp.asked do
+			n += if asked.method == method then 1 else 0
+		end
+		return n
+	end
+	return mcp
+end
+
+-- Linear's extension started by `t` against `linear`, `chat` and `mcp`, its key set unless
+-- `secrets` says which are.
+function world.start(t, linear, chat, storage, mcp, secrets)
 	return t.start({
 		storage = storage,
-		secrets = { "token" },
+		secrets = secrets or { "token" },
 		answers = {
 			["http.request"] = linear and linear.answer,
 			["chats.list"] = chat and chat.list,
 			["chats.read"] = chat and chat.read,
+			["mcp.call"] = mcp and mcp.answer,
 		},
 	})
 end

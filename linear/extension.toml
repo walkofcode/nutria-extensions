@@ -4,7 +4,7 @@
 id = "linear"
 name = "Linear"
 description = { en = "Your Linear issues beside the chats that work on them, and comments to send from there.", es = "Tus issues de Linear junto a los chats que trabajan en ellos, y comentarios para enviar desde ahí." }
-version = "0.2.0"
+version = "0.3.0"
 api = 1
 ui = 3
 level = "script"
@@ -16,7 +16,6 @@ requires = { nutria = ">=0.2.0" }
 [permissions]
 network = ["api.linear.app", "mcp.linear.app"]
 secrets = ["token"]
-mcp_attach = true
 automatic_writes = true
 chats = ["read", "cards"]
 events = ["chat.created", "turn.ended"]
@@ -26,10 +25,20 @@ needs_you = true
 label = { en = "Personal API key", es = "Clave de API personal" }
 description = { en = "In Linear: Settings, Security & access, Personal API keys", es = "En Linear: Settings, Security & access, Personal API keys" }
 
-[agent_tools]
-kind = "mcp"
-server = { url = "https://mcp.linear.app/mcp", auth = "secret:token" }
-note = "This chat works on a Linear issue; read and update it with the Linear tools."
+# Agents reach Linear's MCP server through this one tool, with the key kept here: no agent or
+# app is given the server or the key. Linear marks its read-only tools, so a chat in Manual asks
+# only for the others.
+[agent]
+guide = "agent.md"
+guide_run = "agent_guide"
+
+[[tools]]
+id = "mcp"
+run = "tool_mcp"
+description = { en = "Calls a tool of Linear's MCP server: read and change issues, projects, comments and more.", es = "Llama a una herramienta del servidor MCP de Linear: leer y cambiar issues, proyectos, comentarios y más." }
+args = { tool = "text", args = "anything or nothing" }
+writes = "ask"
+classify = "classify_mcp"
 
 [[contributes.panel]]
 id = "issue"

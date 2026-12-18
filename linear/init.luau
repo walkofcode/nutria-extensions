@@ -16,7 +16,7 @@ function handlers.sync_now()
 	Sync.sync(true)
 end
 
-for _, part in { require("./changes"), require("./chats"), require("./comments") } do
+for _, part in { require("./agent"), require("./changes"), require("./chats"), require("./comments") } do
 	for name, handler in part do
 		handlers[name] = handler
 	end
