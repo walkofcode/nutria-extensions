@@ -5,7 +5,7 @@ The extensions made for Nutria, an app for working with coding agents through a 
 | Folder | Extension | What it does |
 | -- | -- | -- |
 | `changes/` | Changes | The files changed in a chat's folder, line by line |
-| `linear/` | Linear | Your Linear issues beside the chats that work on them |
+| `linear/` | Linear | Your Linear issues in a panel, and Linear's tools for agents |
 
 Each folder holds one extension: its `extension.toml`, its Luau files, its `CHANGELOG.md` and its
 tests. Each extension has its own version.

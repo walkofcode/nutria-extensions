@@ -8,8 +8,6 @@ its arguments:
 Put a long body (a description, a comment) in a JSON file and pass it with `--args-file <path>`
 instead of `--args`. The call prints what Linear answers, or fails with Linear's words.
 
-- A chat linked to an issue has that issue's reference in Linear's line of your prompt
-  (`linear:ENG-123` is issue ENG-123): that is the issue the chat works on.
 - A call that changes something in Linear asks the user first when the chat is in Manual. Calls
   that only read don't.
 - Nutria keeps the key; you never need it, and never ask for it.

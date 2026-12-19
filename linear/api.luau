@@ -32,15 +32,6 @@ local ISSUE_CREATE = "mutation IssueCreate($input: IssueCreateInput!) { "
 	.. FIELDS
 	.. " } } }"
 
--- A turn-end comment, named by the id the proposal made for it, so a Retry after a lost answer
--- finds it rather than writing it twice; reading it, and deleting it (Undo).
-local COMMENT_CREATE = "mutation CommentCreate($input: CommentCreateInput!) { "
-	.. "commentCreate(input: $input) { success comment { id } } }"
-
-local COMMENT_QUERY = "query Comment($id: String!) { comment(id: $id) { id } }"
-
-local COMMENT_DELETE = "mutation CommentDelete($id: String!) { commentDelete(id: $id) { success } }"
-
 -- The issues sync reads. A first pass reads your open issues (`viewer.assignedIssues`), then
 -- the open issues of the teams named (`issues`); later passes read every change in the
 -- workspace since the cursor, archived (and so deleted) issues too, and keep only those still
@@ -208,9 +199,6 @@ return {
 	ISSUE_QUERY = ISSUE_QUERY,
 	ISSUE_UPDATE = ISSUE_UPDATE,
 	ISSUE_CREATE = ISSUE_CREATE,
-	COMMENT_CREATE = COMMENT_CREATE,
-	COMMENT_QUERY = COMMENT_QUERY,
-	COMMENT_DELETE = COMMENT_DELETE,
 	ASSIGNED = ASSIGNED,
 	ISSUES = ISSUES,
 	NEWEST = NEWEST,

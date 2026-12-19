@@ -1,5 +1,10 @@
 # Linear
 
+## 0.3.1
+
+- Linear no longer ties issues to chats: Start chat, the offers to move an issue when a chat starts or closes, an issue's card and panel in a linked chat, and the comment proposed when a turn ends are gone.
+- The panel lists your issues, and you read and change them there; orchestrators and their workers use Linear's tools.
+
 ## 0.3.0
 
 - Agents reach Linear through Nutria, in any chat of a project it is on in, without anything added to Claude or Codex.

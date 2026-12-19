@@ -1,5 +1,6 @@
--- Linear: your Linear issues beside the chats that work on them, read with the personal API key
--- this machine keeps as the secret `token`. Each module gives the handlers of one part of it.
+-- Linear: your Linear issues in a panel, to read and change there, and Linear's tools for
+-- agents, with the personal API key this machine keeps as the secret `token`. Each module gives
+-- the handlers of one part of it.
 
 local Sync = require("./sync")
 
@@ -16,7 +17,7 @@ function handlers.sync_now()
 	Sync.sync(true)
 end
 
-for _, part in { require("./agent"), require("./changes"), require("./chats"), require("./comments") } do
+for _, part in { require("./agent"), require("./changes") } do
 	for name, handler in part do
 		handlers[name] = handler
 	end

@@ -1,5 +1,5 @@
--- What stands in for Linear and for Nutria's chats: what the tests say is there, and what was
--- asked of it.
+-- What stands in for Linear and its MCP server: what the tests say is there, and what was asked
+-- of it.
 
 local json = require("../json")
 
@@ -33,9 +33,9 @@ function world.issue(n, with)
 end
 
 -- A Linear that holds `issues`. `asked` keeps each operation's name and variables; `fail`, set
--- by a test, answers an operation in its place; `comments` are those written, by id.
+-- by a test, answers an operation in its place.
 function world.linear(issues)
-	local linear = { issues = issues, asked = {}, fail = nil, comments = {} }
+	local linear = { issues = issues, asked = {}, fail = nil }
 	local function found(id)
 		for _, issue in linear.issues do
 			if issue.id == id or issue.identifier == id then
@@ -98,17 +98,6 @@ function world.linear(issues)
 			issue.updatedAt = "2026-01-02T11:00:00.000Z"
 			return { issueUpdate = { success = true, issue = issue } }
 		end,
-		Comment = function(variables)
-			return { comment = linear.comments[variables.id] }
-		end,
-		CommentCreate = function(variables)
-			linear.comments[variables.input.id] = variables.input
-			return { commentCreate = { success = true, comment = { id = variables.input.id } } }
-		end,
-		CommentDelete = function(variables)
-			linear.comments[variables.id] = nil
-			return { commentDelete = { success = true } }
-		end,
 	}
 	function linear.answer(call)
 		local sent = json.decode(call.body)
@@ -129,37 +118,6 @@ function world.linear(issues)
 		return n
 	end
 	return linear
-end
-
--- Chat `c1`, linked to `reference`, whose events are added by `says`.
-function world.chat(reference)
-	local chat = { events = {}, seq = 0, per_page = 1000 }
-	local function add(event)
-		chat.seq += 1
-		table.insert(chat.events, { seq = chat.seq, event = event })
-		return chat.seq
-	end
-	chat.add = add
-	-- A whole turn whose agent says `text`: the seq of its end.
-	function chat.turn(text, outcome)
-		add({ kind = "turn_started" })
-		add({ kind = "text", delta = text })
-		return add({ kind = "turn_ended", outcome = outcome or "completed" })
-	end
-	function chat.list()
-		return { { id = "c1", project = "shop", title = "Fix the cart", external_ref = reference } }
-	end
-	function chat.read(call)
-		local events, after = {}, call.after or 0
-		for _, e in chat.events do
-			if e.seq > after and #events < chat.per_page then
-				table.insert(events, e)
-			end
-		end
-		local last = if #events > 0 then events[#events].seq else after
-		return { events = events, last = last, more = last < chat.seq }
-	end
-	return chat
 end
 
 -- Linear's MCP server, listing `tools` (each `{ name, description, inputSchema, annotations }`)
@@ -199,16 +157,14 @@ function world.mcp(tools)
 	return mcp
 end
 
--- Linear's extension started by `t` against `linear`, `chat` and `mcp`, its key set unless
--- `secrets` says which are.
-function world.start(t, linear, chat, storage, mcp, secrets)
+-- Linear's extension started by `t` against `linear` and `mcp`, its key set unless `secrets`
+-- says which are.
+function world.start(t, linear, storage, mcp, secrets)
 	return t.start({
 		storage = storage,
 		secrets = secrets or { "token" },
 		answers = {
 			["http.request"] = linear and linear.answer,
-			["chats.list"] = chat and chat.list,
-			["chats.read"] = chat and chat.read,
 			["mcp.call"] = mcp and mcp.answer,
 		},
 	})

@@ -49,7 +49,7 @@ end
 
 tests["a read passes through with the key, and its text comes back"] = function(t)
 	local mcp = server()
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	t.equal(ext.run("tool_mcp", call("get_issue", { id = "ENG-1" })), "ENG-1 · Example issue\n[image omitted]")
 	local sent = mcp.asked[#mcp.asked]
 	t.equal(sent.method, "tools/call")
@@ -65,13 +65,13 @@ tests["a tool's error is raised with its words"] = function(t)
 	mcp.results.save_comment = function()
 		return { isError = true, content = { { type = "text", text = "Issue not found" } } }
 	end
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	t.contains(t.fails(ext.run, "tool_mcp", call("save_comment", { issueId = "x", body = "Hi" })), "Issue not found")
 end
 
 tests["an unknown name reads the list once more, then says how to list them"] = function(t)
 	local mcp = server()
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	ext.run("tool_mcp", call("get_issue", { id = "ENG-1" }))
 	local said = t.fails(ext.run, "tool_mcp", call("delete_everything"))
 	t.contains(said, "Linear has no tool delete_everything: `nutria ext guide linear` lists them")
@@ -81,7 +81,7 @@ end
 
 tests["a tool Linear added since the list was read is found by reading it again"] = function(t)
 	local mcp = server()
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	ext.run("tool_mcp", call("get_issue", { id = "ENG-1" }))
 	table.insert(mcp.tools, { name = "list_teams", inputSchema = {} })
 	mcp.results.list_teams = function()
@@ -95,13 +95,13 @@ tests["every page of the list is kept, and a list a day old is read again"] = fu
 	local mcp = server()
 	mcp.per_page = 1
 	local storage = {}
-	local ext = world.start(t, nil, nil, storage, mcp)
+	local ext = world.start(t, nil, storage, mcp)
 	ext.run("tool_mcp", call("get_issue", { id = "ENG-1" }))
 	local kept = ext.storage()["mcp-tools/default"]
 	t.equal(#kept.tools, 2)
 	t.equal(mcp.count("tools/list"), 2)
 	kept.read_at -= 24 * 60 * 60
-	local again = world.start(t, nil, nil, { ["mcp-tools/default"] = kept }, mcp)
+	local again = world.start(t, nil, { ["mcp-tools/default"] = kept }, mcp)
 	again.run("tool_mcp", call("get_issue", { id = "ENG-1" }))
 	t.equal(mcp.count("tools/list"), 4)
 end
@@ -112,7 +112,7 @@ tests["a list that can't be read again keeps the old one"] = function(t)
 	mcp.fail = function(asked)
 		return if asked.method == "tools/list" then "mcp.linear.app did not answer in time" else nil
 	end
-	local ext = world.start(t, nil, nil, { ["mcp-tools/default"] = old }, mcp)
+	local ext = world.start(t, nil, { ["mcp-tools/default"] = old }, mcp)
 	t.equal(ext.run("tool_mcp", call("get_issue", { id = "ENG-1" })), "ENG-1 · Example issue\n[image omitted]")
 	t.equal(ext.storage()["mcp-tools/default"], old)
 	t.equal(ext.run("classify_mcp", call("get_issue")), "read")
@@ -120,7 +120,7 @@ end
 
 tests["a call reads only for a tool Linear marks read-only"] = function(t)
 	local mcp = server()
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	t.equal(ext.run("classify_mcp", call("get_issue", { id = "ENG-1" })), "read")
 	t.equal(mcp.count("tools/list"), 1)
 	t.equal(ext.run("classify_mcp", call("save_comment")), "write")
@@ -135,15 +135,15 @@ tests["with no list, every call counts as a write"] = function(t)
 	mcp.fail = function()
 		return "mcp.linear.app answered 503"
 	end
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	t.equal(ext.run("classify_mcp", call("get_issue")), "write")
-	local keyless = world.start(t, nil, nil, nil, server(), {})
+	local keyless = world.start(t, nil, nil, server(), {})
 	t.equal(keyless.run("classify_mcp", call("get_issue")), "write")
 	t.equal(#keyless.calls("mcp.call"), 0)
 end
 
 tests["the guide lists each tool with its arguments, whether it writes, and a call"] = function(t)
-	local ext = world.start(t, nil, nil, nil, server())
+	local ext = world.start(t, nil, nil, server())
 	local guide = ext.run("agent_guide", { account = "default" })
 	t.contains(guide, "## Linear's tools")
 	t.contains(guide, "### get_issue (reads)\n\nReads an issue.\nWith its comments.\n\n")
@@ -161,14 +161,14 @@ tests["a key Linear refuses is reported, to the agent and to you"] = function(t)
 	mcp.fail = function()
 		return "mcp.linear.app answered 401"
 	end
-	local ext = world.start(t, nil, nil, nil, mcp)
+	local ext = world.start(t, nil, nil, mcp)
 	t.contains(t.fails(ext.run, "tool_mcp", call("get_issue", { id = "ENG-1" })), "Linear refused the key")
 	t.equal(#ext.calls("needs_you.add"), 1)
 	t.contains(ext.run("agent_guide", { account = "default" }), "Linear refused the key")
 end
 
 tests["with no key, the agent is told how to add one"] = function(t)
-	local ext = world.start(t, nil, nil, nil, server(), {})
+	local ext = world.start(t, nil, nil, server(), {})
 	t.contains(t.fails(ext.run, "tool_mcp", call("get_issue", { id = "ENG-1" })), "No Linear key")
 	t.contains(ext.run("agent_guide", { account = "default" }), "no Linear key")
 	t.equal(#ext.calls("mcp.call"), 0)

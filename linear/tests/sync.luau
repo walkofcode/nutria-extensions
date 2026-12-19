@@ -84,7 +84,7 @@ tests["another key refused needs you again, whatever became of the last one"] = 
 		return { status = 401, headers = {}, body = "" }
 	end
 	-- The last key refused was set at 1, and its item may be done or skipped by now.
-	local ext = world.start(t, linear, nil, { account = { refused = 1, item = "last" } })
+	local ext = world.start(t, linear, { account = { refused = 1, item = "last" } })
 	ext.run("sync", {})
 	t.equal(#ext.calls("needs_you.done"), 1)
 	t.equal(#ext.calls("needs_you.add"), 1)

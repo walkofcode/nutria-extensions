@@ -1,4 +1,4 @@
--- The list of issues, by state, that the panel shows in a chat linked to none.
+-- The list of issues, by state, that the panel shows.
 
 local json = require("./json")
 local Issues = require("./issues")
@@ -7,8 +7,7 @@ local Text = require("./text")
 local KEPT = Issues.KEPT
 local short_title = Text.short_title
 
--- The panel's section: machine-wide, the list a chat not linked to an issue shows; in a linked
--- chat's scope, that chat's issue.
+-- The panel's section, published machine-wide: every chat's panel shows the list.
 local LIST = "linear/issue"
 
 -- A key Linear no longer contributes: a tree left there machine-wide is taken down, so it

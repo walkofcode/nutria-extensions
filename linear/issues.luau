@@ -197,23 +197,6 @@ local function describe(id, description, cut, unread)
 	keep_issue(id, issue)
 end
 
--- The issue kept whose identifier is `identifier` (`ENG-123`), if one is.
-local function kept_named(identifier)
-	for _, issue in issues() do
-		if issue.identifier == identifier then
-			return issue
-		end
-	end
-	return nil
-end
-
--- The issue a reference names (`linear:ENG-123`): its identifier, and the issue as kept.
-local function referenced(reference)
-	local said = if type(reference) == "string" then reference else ""
-	local identifier = string.match(said, "^linear:(.+)$")
-	return identifier, identifier and kept_named(identifier)
-end
-
 return {
 	KEPT = KEPT,
 	named_teams = named_teams,
@@ -227,5 +210,4 @@ return {
 	cap_issues = cap_issues,
 	forget_issues = forget_issues,
 	describe = describe,
-	referenced = referenced,
 }
