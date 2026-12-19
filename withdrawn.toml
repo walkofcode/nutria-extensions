@@ -10,3 +10,8 @@
 extension = "linear"
 version = "0.2.0"
 why = "Its MCP path is no longer served. 0.3.0 reaches Linear's tools through Nutria."
+
+[[withdrawn]]
+extension = "linear"
+version = "0.3.0"
+why = "Nutria refuses its issue details, which carry Start chat. 0.3.1 drops it."
