@@ -1,3 +1,4 @@
+local Fields = require("./fields")
 -- Read only the detail in front of the reader. A workspace sync never downloads comments.
 local Api = require("./api")
 local Account = require("./account")
@@ -7,7 +8,8 @@ local Ids = require("./ids")
 
 local QUERY = [[query Issue($id: String!, $before: String) {
  issue(id: $id) {
-   id
+   id estimate dueDate project { id name } projectMilestone { id name }
+   cycle { id name number } labels(first: 50) { nodes { id name } }
    comments(last: 20, before: $before) {
     nodes { id body createdAt user { id name } parent { id } }
     pageInfo { hasPreviousPage startCursor }
@@ -58,6 +60,7 @@ local function append(children, issue, before)
 		table.insert(children, { t = "item", key = "discussion_error", title = why })
 		return
 	end
+	Fields.append(children, node)
 	local comments = Api.nodes_of(node.comments)
 	local info = node.comments and node.comments.pageInfo
 	if info and info.hasPreviousPage then

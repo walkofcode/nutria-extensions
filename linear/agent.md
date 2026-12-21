@@ -18,3 +18,7 @@ found, read this guide again with `nutria ext guide linear`.
 For an issue discussion, call `linear/mcp` with `list_comments` and the issueId.
 Use `save_comment` with issueId and body, adding parentId for a threaded reply or
 the existing comment id for an edit. Check the listed schema before writing.
+
+Read an issue with `get_issue`. Use `save_issue` through `linear/mcp` with its id
+and only the changes to title, description, labels, project, milestone, cycle,
+estimate or due date. Choose a milestone belonging to the selected project.

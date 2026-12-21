@@ -43,6 +43,16 @@ local written = Write.written
 local Discussion = require("./discussion")
 local handlers = { compose = Discussion.compose }
 
+local Fields = require("./fields")
+handlers.fields = Fields.form
+
+function handlers.save_fields(input)
+	local node, why = Fields.save(input)
+	if not node then return { notice = why } end
+	local issue = written(node)
+	return { tree = detail(read_one(issue.id) or issue), notice = "Saved fields" }
+end
+
 function handlers.post_comment(input)
 	local made, why = Discussion.post(input)
 	if not made then return { notice = why } end
