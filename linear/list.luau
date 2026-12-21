@@ -161,7 +161,7 @@ local function publish_list(account, wait, issues, draw_only)
 			end
 		end
 		if #groups > 0 then
-			table.insert(children, { t = "section", key = "board", board = true, children = groups })
+			table.insert(children, Browse.groups(groups))
 		else
 			table.insert(children, { t = "empty", key = "none", text = "No issues assigned to you" })
 		end

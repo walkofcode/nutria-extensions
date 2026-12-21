@@ -8,8 +8,29 @@ local entries = {
 	{ "teams", "Teams", "teams", "id name key" },
 }
 
+local function board()
+	return nutria.storage.get("layout") ~= "stacked"
+end
+
+-- Both layouts share the same group keys, issue actions and pagination paths.
+local function groups(children)
+	return { t = "section", key = "board", board = board(), children = children }
+end
+
 local function navigation()
-	local buttons = {}
+	local columns = board()
+	local function choice(key, title, icon, selected)
+		return {
+			t = "action", key = key, title = title,
+			icon = if selected then "check" else icon,
+			tone = if selected then "accent" else "neutral",
+			action = { ["do"] = "ext.call", handler = "layout", args = { view = key } },
+		}
+	end
+	local buttons = {
+		choice("columns", "Board", "panel_right", columns),
+		choice("stacked", "Stacked list", "chevron_down", not columns),
+	}
 	for _, entry in entries do
 		table.insert(buttons, { t = "action", key = entry[1], title = entry[2],
 			action = { ["do"] = "panel.open", call = { handler = "browse", args = { kind = entry[1] } } } })
@@ -89,4 +110,4 @@ function handlers.browse(input)
 	error("Unknown collection", 0)
 end
 
-return { handlers = handlers, navigation = navigation }
+return { handlers = handlers, navigation = navigation, groups = groups }

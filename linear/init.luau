@@ -23,6 +23,19 @@ function handlers.render(args)
 	return List.publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), Issues.issues(), true)
 end
 
+-- Layout belongs to the installation. A window's search and page stay local to it.
+function handlers.layout(input)
+	local view = input.args.view
+	if view ~= "columns" and view ~= "stacked" then error("Unknown layout", 0) end
+	local kept = Account.account()
+	if not kept.name or kept.key_at ~= nutria.secrets.set_at("token") then return nil end
+	nutria.storage.set("layout", view)
+	List.publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), Issues.issues())
+	if input.window and input.window.search then
+		return { window = input.window, tree = Search.draw(input.window) }
+	end
+end
+
 function handlers.clear_filters()
 	return { window = {}, tree = handlers.render({ window = {} }) }
 end

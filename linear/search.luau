@@ -130,7 +130,7 @@ local function draw(window)
 			end
 			table.insert(columns, { t = "section", key = `state-{i}`, title = group.state, children = rows })
 		end
-		table.insert(children, { t = "section", key = "board", board = true, children = columns })
+		table.insert(children, Browse.groups(columns))
 		if page.pageInfo and page.pageInfo.hasNextPage then
 			table.insert(children, { t = "action", key = "next", title = "Next results",
 				action = { ["do"] = "ext.call", handler = "filter", args = { after = page.pageInfo.endCursor } } })
