@@ -13,6 +13,16 @@
 
 local handlers = {}
 
+local function words(en, es)
+	return { en = en, es = es }
+end
+
+local function unread(why)
+	local en = if type(why) == "table" then why.en else why
+	local es = if type(why) == "table" then why.es else why
+	return words(`Its checkout could not be read: {en}`, `No se pudo leer la carpeta de trabajo: {es}`)
+end
+
 local KEY = "changes/files"
 
 -- What one chat's tree carries, so a large change stays far within a tree's limits (256 KiB,
@@ -93,7 +103,7 @@ local function failed(what, ran)
 		or string.match(ran.stderr, "error: [^\n]*")
 		or first_line(ran.stderr)
 	if said == "" then
-		said = "it ended with code " .. tostring(ran.code)
+		return words(`{what}: it ended with code {ran.code}`, `{what}: terminó con el código {ran.code}`)
 	end
 	return what .. ": " .. said
 end
@@ -227,7 +237,7 @@ local function filters_held(chat)
 		return nil, failed("git config", listed)
 	end
 	if listed.cut then
-		return nil, "its configuration names over 4 MiB of filters"
+		return nil, words("its configuration names over 4 MiB of filters", "la configuración contiene más de 4 MiB de filtros")
 	end
 	local seen, held = {}, {}
 	for _, name in entries(listed.stdout) do
@@ -236,7 +246,7 @@ local function filters_held(chat)
 			seen[driver] = true
 			-- A name with `=` can't be given to `-c`, so it can't be held off.
 			if string.find(driver, "=", 1, true) then
-				return nil, "its filter " .. driver .. " can't be held off"
+				return nil, words(`its filter {driver} can't be held off`, `no se puede desactivar el filtro {driver}`)
 			end
 			for _, setting in { "clean=", "smudge=", "process=", "required=false" } do
 				table.insert(held, "-c")
@@ -333,9 +343,9 @@ local function read(chat, untracked, filter)
 			if file.patch then
 				continue
 			elseif patch.cut then
-				file.why = "not read: git wrote over 4 MiB"
+				file.why = words("not read: git wrote over 4 MiB", "sin leer: git generó más de 4 MiB")
 			else
-				file.why = "changed while it was read"
+				file.why = words("changed while it was read", "cambió durante la lectura")
 				changed = true
 			end
 		end
@@ -386,12 +396,12 @@ local function read(chat, untracked, filter)
 						file.patch = shown.stdout
 						file.added, file.removed = counted(shown.stdout)
 					elseif shown.code == 1 then
-						file.why = "new, over 12 KiB"
+						file.why = words("new, over 12 KiB", "nuevo, supera los 12 KiB")
 					else
-						file.why = "new, not read"
+						file.why = words("new, not read", "nuevo, sin leer")
 					end
 				else
-					file.why = "new, not read"
+					file.why = words("new, not read", "nuevo, sin leer")
 				end
 				table.insert(files, file)
 			end
@@ -418,7 +428,7 @@ local function refresh_action()
 	return {
 		t = "action",
 		key = "refresh",
-		title = "Refresh",
+		title = words("Refresh", "Actualizar"),
 		action = { ["do"] = "ext.call", handler = "refresh" },
 	}
 end
@@ -432,7 +442,7 @@ local function filter_form(filter)
 			{
 				t = "field",
 				name = "filter",
-				title = "Show files whose path holds",
+				title = words("Show files whose path holds", "Mostrar archivos cuya ruta contenga"),
 				input = { kind = "text", value = filter },
 			},
 		},
@@ -440,12 +450,12 @@ local function filter_form(filter)
 	}
 end
 
--- A tree saying only `words`, with Refresh.
-local function saying(words)
+-- A tree saying only `message`, with Refresh.
+local function saying(message)
 	return {
 		t = "list",
-		title = "Changes",
-		children = { { t = "empty", text = words }, refresh_action() },
+		title = words("Changes", "Cambios"),
+		children = { { t = "empty", text = message }, refresh_action() },
 	}
 end
 
@@ -459,11 +469,14 @@ local function tree_of(found, filter)
 			table.insert(shown, file)
 		end
 	end
-	local title = plural(#found.files + found.unread, "file changed", "files changed")
-		.. " \u{b7} "
-		.. counts(added, removed)
+	local total = #found.files + found.unread
+	local suffix = " · " .. counts(added, removed)
+	local title = words(
+		plural(total, "file changed", "files changed") .. suffix,
+		plural(total, "archivo modificado", "archivos modificados") .. suffix
+	)
 	if #found.files == 0 then
-		title = "No changes since the last commit"
+		title = words("No changes since the last commit", "Sin cambios desde el último commit")
 	end
 	local children = { refresh_action() }
 	if #found.files > 0 then
@@ -490,7 +503,7 @@ local function tree_of(found, filter)
 			local added, removed = counted(file.patch)
 			if added ~= file.added or removed ~= file.removed then
 				fits = false
-				file.why = "changed while it was read"
+				file.why = words("changed while it was read", "cambió durante la lectura")
 				changed = true
 			end
 		end
@@ -500,17 +513,20 @@ local function tree_of(found, filter)
 		else
 			local note
 			if file.why and file.added then
-				note = counts(file.added, file.removed) .. " \u{b7} " .. file.why
+				local prefix = counts(file.added, file.removed) .. " · "
+				note = words(prefix .. file.why.en, prefix .. file.why.es)
 			elseif file.why then
 				note = file.why
 			elseif file.binary then
-				note = "binary"
+				note = words("binary", "binario")
 			elseif not file.patch then
 				note = counts(file.added, file.removed)
 			elseif (file.added or 0) + (file.removed or 0) > MAX_FILE_LINES or #file.patch > MAX_FILE_BYTES then
-				note = counts(file.added, file.removed) .. " \u{b7} its lines are too many to show here"
+				local prefix = counts(file.added, file.removed) .. " · "
+				note = words(prefix .. "its lines are too many to show here", prefix .. "demasiadas líneas para mostrarlas aquí")
 			else
-				note = counts(file.added, file.removed) .. " \u{b7} not shown: the panel holds no more lines"
+				local prefix = counts(file.added, file.removed) .. " · "
+				note = words(prefix .. "not shown: the panel holds no more lines", prefix .. "no quedan líneas disponibles en el panel")
 			end
 			table.insert(children, { t = "item", key = key, title = file.path, note = note, icon = "file" })
 		end
@@ -519,32 +535,34 @@ local function tree_of(found, filter)
 		table.insert(children, {
 			t = "empty",
 			key = "changed",
-			text = "The checkout changed while it was read: Refresh to read it again",
+			text = words("The checkout changed while it was read: Refresh to read it again", "La carpeta de trabajo cambió durante la lectura. Pulsa Actualizar para volver a leerla."),
 		})
 	end
 	if #shown > MAX_FILES then
 		table.insert(children, {
 			t = "empty",
 			key = "more",
-			text = plural(#shown - MAX_FILES, "more file is", "more files are") .. " not listed",
+			text = words(plural(#shown - MAX_FILES, "more file is", "more files are") .. " not listed", plural(#shown - MAX_FILES, "archivo más sin mostrar", "archivos más sin mostrar")),
 		})
 	end
 	if found.unread > 0 then
 		table.insert(children, {
 			t = "empty",
 			key = "unread",
-			text = plural(found.unread, "more file was", "more files were") .. " not read",
+			text = words(plural(found.unread, "more file was", "more files were") .. " not read", plural(found.unread, "archivo más sin leer", "archivos más sin leer")),
 		})
 	end
 	if found.cut then
 		table.insert(children, {
 			t = "empty",
 			key = "cut",
-			text = "git listed over 4 MiB of files: some are not listed",
+			text = words("git listed over 4 MiB of files: some are not listed", "La lista de archivos de git supera los 4 MiB. Faltan algunos archivos."),
 		})
 	end
 	if #shown == 0 and #found.files > 0 then
-		table.insert(children, { t = "empty", key = "none", text = "No changed file's path holds \u{201c}" .. filter .. "\u{201d}" })
+		table.insert(children, { t = "empty", key = "none", text = words(
+			`No changed file's path holds “{filter}”`, `Ninguna ruta modificada contiene «{filter}»`
+		) })
 	end
 	return { t = "list", title = title, children = children }
 end
@@ -593,34 +611,39 @@ local function refresh(chat)
 	local ok, checkout = pcall(nutria.chats.checkout, chat)
 	local tree
 	if not ok then
-		tree = saying("This chat has no checkout to show: " .. tostring(checkout))
+		tree = saying(words(`This chat has no checkout to show: {checkout}`, `El chat no tiene carpeta de trabajo: {checkout}`))
 	else
 		local untracked = nutria.settings.get("show_untracked", checkout.project) == "true"
 		local read_ok, found = pcall(read, chat, untracked, filter)
 		if not read_ok then
-			tree = saying("Its checkout could not be read: " .. tostring(found))
+			tree = saying(unread(tostring(found)))
 		elseif found.unsafe then
-			tree = saying(
+			tree = saying(words(
 				"Changes reads nothing: this machine's git can't be kept from fetching objects or "
-					.. "from running the repository's own commands, as git 2.44 and newer can."
-			)
+					.. "from running the repository's own commands, as git 2.44 and newer can.",
+				"Cambios no puede leer el repositorio. Se necesita git 2.44 o posterior para impedir "
+					.. "que git descargue objetos o ejecute comandos del repositorio."
+			))
 		elseif found.outside then
-			tree = saying("This chat's folder, " .. checkout.folder .. ", is not in a git repository.")
+			tree = saying(words(
+				`This chat's folder, {checkout.folder}, is not in a git repository.`,
+				`La carpeta del chat, {checkout.folder}, no está en un repositorio de git.`
+			))
 		elseif found.why then
-			tree = saying("Its checkout could not be read: " .. found.why)
+			tree = saying(unread(found.why))
 		else
 			tree = tree_of(found, filter)
 		end
 	end
 	if not pcall(nutria.ui.publish, KEY, { chat = chat }, tree) then
-		nutria.ui.publish(KEY, { chat = chat }, saying("Its changes are too large to show here."))
+		nutria.ui.publish(KEY, { chat = chat }, saying(words("Its changes are too large to show here.", "Los cambios son demasiado grandes para mostrarlos aquí.")))
 	end
 	keep(chat)
 end
 
 -- A chat's tree before its first read: no git runs in a render, which has half a second.
 function handlers.render_files()
-	return saying("Read when this chat's turn ends, or now with Refresh.")
+	return saying(words("Read when this chat's turn ends, or now with Refresh.", "Los cambios se leerán cuando termine el turno. Pulsa Actualizar para leerlos ahora."))
 end
 
 function handlers.on_turn_end(args)
