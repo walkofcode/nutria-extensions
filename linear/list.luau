@@ -1,3 +1,4 @@
+local Search = require("./search")
 -- The list of issues, by state, that the panel shows.
 
 local json = require("./json")
@@ -95,7 +96,7 @@ end
 -- Publishes the list: `account` first (who is signed in, or why no one is), then
 -- until when sync waits, if it does, then `issues` by state, when given. Published only when it
 -- differs from what was published last.
-local function publish_list(account, wait, issues)
+local function publish_list(account, wait, issues, draw_only)
 	local children = { { t = "item", key = "account", title = account } }
 	-- Signed in: a new issue, in a team kept.
 	if issues then
@@ -143,6 +144,7 @@ local function publish_list(account, wait, issues)
 				title = `{team}: only its {listed} newest open issues are listed (Nutria keeps {KEPT} at most)`,
 			})
 		end
+		table.insert(children, Search.form({}))
 		local any = false
 		local room = budget()
 		for _, section in SECTIONS do
@@ -162,6 +164,7 @@ local function publish_list(account, wait, issues)
 		end
 	end
 	local tree = { t = "list", title = "Linear", children = children }
+	if draw_only then return tree end
 	local text = json.encode(tree)
 	if text ~= shown_list then
 		if shown_list == nil then

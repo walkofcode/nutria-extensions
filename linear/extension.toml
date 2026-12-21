@@ -42,6 +42,7 @@ classify = "classify_mcp"
 id = "issue"
 title = { en = "Linear", es = "Linear" }
 scope = "chat"
+render = "render"
 
 [[contributes.command]]
 id = "sync"
@@ -62,3 +63,10 @@ default = ""
 [[hooks]]
 event = "chat.removed"
 run = "on_chat_removed"
+
+[[tools]]
+id = "search"
+run = "search"
+description = { en = "Search issue titles across Linear by project, milestone, workflow state and assignee." }
+args = { text = "text or nothing", project = "text or nothing", milestone = "text or nothing", state = "text or nothing", mine = "true or false or nothing", after = "text or nothing" }
+writes = "no"

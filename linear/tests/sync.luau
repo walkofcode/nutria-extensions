@@ -9,6 +9,7 @@ local OPS = { key = "OPS" }
 local function listed(ext)
 	local tree, rows = ext.published("linear/issue"), {}
 	for _, node in tree.children do
+		if node.t ~= "section" then continue end
 		for _, row in node.children or {} do
 			table.insert(rows, row.key)
 		end

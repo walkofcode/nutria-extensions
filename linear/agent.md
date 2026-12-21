@@ -26,3 +26,8 @@ estimate or due date. Choose a milestone belonging to the selected project.
 Use `get_issue` with relations included and `list_issues` with parentId for
 sub-issues. Use `save_issue` with parentId for a child, or with blocks, blockedBy,
 relatedTo or duplicateOf for links. These are calls through `linear/mcp`.
+
+Search all visible issues with `nutria ext call linear/search --args '{"text":"map","mine":true}'`.
+Optional project and milestone take names. State accepts a workflow name or triage,
+started, unstarted, backlog, completed, canceled or all. Pass pageInfo.endCursor
+as after for the next page when hasNextPage is true.

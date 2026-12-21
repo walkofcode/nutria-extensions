@@ -4,7 +4,22 @@
 
 local Sync = require("./sync")
 
-local handlers = {}
+local Search = require("./search")
+local Account = require("./account")
+local List = require("./list")
+local Issues = require("./issues")
+local handlers = { filter = Search.filter, search = Search.tool }
+
+function handlers.render(args)
+	local kept = Account.account()
+	if not args.window or not kept.name or kept.key_at ~= nutria.secrets.set_at("token") then return nil end
+	if args.window.search then return Search.draw(args.window) end
+	return List.publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), Issues.issues(), true)
+end
+
+function handlers.clear_filters()
+	return { window = {}, tree = handlers.render({ window = {} }) }
+end
 
 -- The sync job's tick.
 function handlers.sync()
