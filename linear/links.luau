@@ -32,7 +32,9 @@ local function append(children, node)
 		local titles = { blocks = "Blocked by", related = "Related to", duplicate = "Duplicated by" }
 		add(titles[relation.type] or "Related to", relation.issue)
 	end
-	table.insert(links, { t = "action", key = "add-link", title = "Add sub-issue or relation",
+	table.insert(links, { t = "action", key = "add-child", title = "Add sub-issue",
+		action = { ["do"] = "ext.call", handler = "link_form", args = { issue = node.id, team = node.team and node.team.id, child = true } } })
+	table.insert(links, { t = "action", key = "add-link", title = "Add relation",
 		action = { ["do"] = "ext.call", handler = "link_form", args = { issue = node.id, team = node.team and node.team.id } } })
 	table.insert(children, { t = "section", key = "links", title = "Links", children = links })
 end
@@ -42,7 +44,7 @@ local function form(input)
 	local function field(key, title)
 		return { t = "field", key = key, name = key, title = title, input = { kind = "text" } }
 	end
-	return { tree = { t = "detail", title = "Links", children = {
+	local forms = {
 		{ t = "form", key = "child", title = "Add sub-issue", children = { field("title", "Title") },
 			submit = { ["do"] = "ext.call", handler = "add_link",
 				args = { issue = args.issue, team = args.team, child = Ids.new_id() } } },
@@ -51,7 +53,8 @@ local function form(input)
 				input = { kind = "select", options = kinds, value = "related" } },
 			field("other", "Issue (for example ENG-42)"),
 		}, submit = { ["do"] = "ext.call", handler = "add_link", args = { issue = args.issue } } },
-	} } }
+	}
+	return { tree = { t = "detail", title = "Links", children = { forms[if args.child then 1 else 2] } } }
 end
 
 local function save(input)

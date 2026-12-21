@@ -15,9 +15,9 @@ local QUERY = [[query Issue($id: String!, $before: String) {
    inverseRelations(first: 30) { nodes { type issue { id identifier title } } }
    id estimate dueDate project { id name } projectMilestone { id name }
    cycle { id name number } labels(first: 50) { nodes { id name } }
-   comments(last: 20, before: $before) {
-    nodes { id body createdAt user { id name } parent { id } }
-    pageInfo { hasPreviousPage startCursor }
+   comments(first: 20, after: $before) {
+    nodes { id body createdAt user { id name } parent { id user { name } } }
+    pageInfo { hasNextPage endCursor }
    }
  }
 }]]
@@ -69,14 +69,15 @@ local function append(children, issue, before)
 	Links.append(children, node)
 	local comments = Api.nodes_of(node.comments)
 	local info = node.comments and node.comments.pageInfo
-	if info and info.hasPreviousPage then
+	if info and info.hasNextPage then
 		table.insert(children, action("older", "Earlier comments", "open",
-			{ issue = issue.id, before = info.startCursor }))
+			{ issue = issue.id, before = info.endCursor }))
 	end
 	table.sort(comments, function(a, b) return a.createdAt < b.createdAt end)
 	for n, c in comments do
 		local parent = c.parent and c.parent.id
 		local author = c.user and c.user.name or "Former member"
+		local replyTo = parent and c.parent.user and c.parent.user.name
 		local args = { issue = issue.id, target = parent or c.id, before = before }
 		local items = {
 			{ t = "markdown", key = "body", text = (Text.first_bytes(c.body, 6000)) },
@@ -86,10 +87,13 @@ local function append(children, issue, before)
 			table.insert(items, action("edit", "Edit", "compose",
 				{ issue = issue.id, edit = c.id, before = before }))
 		end
+		if #c.body > 6000 then
+			table.insert(items, { t = "item", key = "cut", title = "Open in Linear to read the full comment." })
+		end
 		table.insert(children, { t = "section", key = `comment-{n}`,
-			title = if parent then `↳ {author} · Reply` else author, children = items })
+			title = if replyTo then `↳ {author} replied to {replyTo}` elseif parent then `↳ {author} · Reply` else author, children = items })
 	end
-	table.insert(children, composer(issue.id))
+	table.insert(children, action("comment", "Add comment", "compose", { issue = issue.id }))
 end
 
 local function compose(input)

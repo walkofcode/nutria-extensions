@@ -3,7 +3,7 @@ local json = require("../json")
 local tests = {}
 
 tests["thread order, reply target and own edit"] = function(t)
-	local linear = world.linear({ world.issue(1, { comments = { nodes = {
+	local linear = world.linear({ world.issue(1, { comments = { pageInfo = { hasNextPage = true, endCursor = "older" }, nodes = {
 		{ id = "b", body = "second", createdAt = "2", user = { id = "u-1", name = "Sam" }, parent = { id = "a" } },
 		{ id = "a", body = "first", createdAt = "1", user = { id = "u-2", name = "Alex" } },
 	} } }) })
@@ -13,13 +13,15 @@ tests["thread order, reply target and own edit"] = function(t)
 	local found = {}
 	for _, child in view.tree.children do found[child.key] = child end
 	t.equal(found["comment-1"].title, "Alex")
+	t.equal(found.older.action.args.before, "older")
 	t.equal(#found["comment-1"].children, 2)
 	local own = found["comment-2"].children
 	local reply = ext.run("compose", { args = own[2].action.args }).tree.children[1]
 	t.equal(reply.submit.args.parent, "a")
 	local edit = ext.run("compose", { args = own[3].action.args }).tree.children[1]
 	t.equal(edit.children[1].input.value, "second")
-	for _, form in { found.comment, reply, edit } do
+	local new = ext.run("compose", { args = found.comment.action.args }).tree.children[1]
+	for _, form in { new, reply, edit } do
 		local args = form.submit.args
 		linear.fail = function(op)
 			if op == "CommentCreate" or op == "CommentUpdate" then

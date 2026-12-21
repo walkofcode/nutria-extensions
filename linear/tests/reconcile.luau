@@ -62,4 +62,25 @@ tests["a rename behind six hundred other changes arrives within two syncs"] = fu
 	t.equal(ext.storage()["issue/i-1"].title, "Renamed")
 end
 
+tests["a team formerly capped at five hundred recovers its older issue when it shrinks"] = function(t)
+	local old = world.issue(1, { assignee = { id = "other" } })
+	local linear = world.linear({ old })
+	local saved = {
+		account = { id = "u-1", name = "Sam Example", teams = "ENG" },
+		cursor = "2026-01-03T00:00:00Z",
+		passes = 29,
+		cut_teams = { ENG = true },
+	}
+	for n = 2, 501 do
+		saved[`issue/i-{n}`] = { id = `i-{n}`, team = "ENG", updated = saved.cursor }
+	end
+	local ext = t.start({ storage = saved, settings = { teams = "ENG" }, secrets = { "token" },
+		answers = { ["http.request"] = linear.answer } })
+	ext.run("sync", {})
+	local result = ext.storage()
+	t.equal(result["issue/i-1"].identifier, "ENG-1")
+	t.equal(result["issue/i-501"], nil)
+	t.equal(result.cut_teams, nil)
+end
+
 return tests

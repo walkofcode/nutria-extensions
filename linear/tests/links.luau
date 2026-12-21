@@ -18,7 +18,10 @@ return {
 			t.contains(links[n].title, title)
 			t.equal(links[n].action.call.args.issue, "i-2")
 		end
-		local forms = ext.run("link_form", { args = links[5].action.args }).tree.children
+		local forms = {}
+		for n = 5, 6 do
+			table.insert(forms, ext.run("link_form", { args = links[n].action.args }).tree.children[1])
+		end
 		linear.fail = function(op)
 			if op == "IssueRelationCreate" then
 				return { status = 200, body = '{"data":{"issueRelationCreate":{"success":true}}}' }
