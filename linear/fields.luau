@@ -6,7 +6,7 @@ local json = require("./json")
 
 local QUERY = [[query Issue($id: String!) {
  issue(id: $id) {
-   id title description estimate dueDate
+   id title url description estimate dueDate
    labels(first: 50) { nodes { id name } }
    project { id name projectMilestones(first: 50) { nodes { id name } } }
    projectMilestone { id name }
@@ -65,7 +65,9 @@ local function form(input)
 	if #(node.description or "") <= 7600 then
 		field("description", "Description", "textarea", node.description or "")
 	else
-		table.insert(children, { t = "item", key = "long", title = "Open in Linear to edit this long description." })
+		table.insert(children, { t = "item", key = "long", title = "This description is too long to edit here." })
+		table.insert(children, { t = "action", key = "open", title = "Open in Linear",
+			action = { ["do"] = "open_url", url = node.url } })
 	end
 	field("estimate", "Estimate", "text", tostring(node.estimate or ""))
 	field("dueDate", "Due date (YYYY-MM-DD)", "text", node.dueDate or "")

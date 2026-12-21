@@ -1,3 +1,4 @@
+local Links = require("./links")
 local Fields = require("./fields")
 -- Read only the detail in front of the reader. A workspace sync never downloads comments.
 local Api = require("./api")
@@ -8,6 +9,10 @@ local Ids = require("./ids")
 
 local QUERY = [[query Issue($id: String!, $before: String) {
  issue(id: $id) {
+   team { id } parent { id identifier title }
+   children(first: 30) { nodes { id identifier title } }
+   relations(first: 30) { nodes { type relatedIssue { id identifier title } } }
+   inverseRelations(first: 30) { nodes { type issue { id identifier title } } }
    id estimate dueDate project { id name } projectMilestone { id name }
    cycle { id name number } labels(first: 50) { nodes { id name } }
    comments(last: 20, before: $before) {
@@ -61,6 +66,7 @@ local function append(children, issue, before)
 		return
 	end
 	Fields.append(children, node)
+	Links.append(children, node)
 	local comments = Api.nodes_of(node.comments)
 	local info = node.comments and node.comments.pageInfo
 	if info and info.hasPreviousPage then

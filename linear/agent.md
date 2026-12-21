@@ -22,3 +22,7 @@ the existing comment id for an edit. Check the listed schema before writing.
 Read an issue with `get_issue`. Use `save_issue` through `linear/mcp` with its id
 and only the changes to title, description, labels, project, milestone, cycle,
 estimate or due date. Choose a milestone belonging to the selected project.
+
+Use `get_issue` with relations included and `list_issues` with parentId for
+sub-issues. Use `save_issue` with parentId for a child, or with blocks, blockedBy,
+relatedTo or duplicateOf for links. These are calls through `linear/mcp`.

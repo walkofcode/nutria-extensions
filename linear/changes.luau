@@ -53,6 +53,17 @@ function handlers.save_fields(input)
 	return { tree = detail(read_one(issue.id) or issue), notice = "Saved fields" }
 end
 
+local Links = require("./links")
+handlers.link_form = Links.form
+
+function handlers.add_link(input)
+	local made, why = Links.save(input)
+	if not made then return { notice = why } end
+	local answer = handlers.open({ args = { issue = input.args.issue } })
+	answer.notice = answer.notice or "Link added"
+	return answer
+end
+
 function handlers.post_comment(input)
 	local made, why = Discussion.post(input)
 	if not made then return { notice = why } end
