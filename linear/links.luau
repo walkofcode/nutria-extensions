@@ -18,7 +18,7 @@ local function append(children, node)
 	local links = {}
 	local function add(title, issue)
 		if not issue then return end
-		table.insert(links, { t = "action", key = `link-{#links + 1}`,
+		table.insert(links, { t = "action", key = `link-{#links + 1}`, icon = "chevron_right",
 			title = `{title} · {issue.identifier} · {Text.short_title(issue.title)}`,
 			action = { ["do"] = "panel.open", call = { handler = "open", args = { issue = issue.id } } } })
 	end
@@ -32,10 +32,12 @@ local function append(children, node)
 		local titles = { blocks = "Blocked by", related = "Related to", duplicate = "Duplicated by" }
 		add(titles[relation.type] or "Related to", relation.issue)
 	end
-	table.insert(links, { t = "action", key = "add-child", title = "Add sub-issue",
+	local actions = {}
+	table.insert(actions, { t = "action", key = "add-child", icon = "plus", title = "Add sub-issue",
 		action = { ["do"] = "ext.call", handler = "link_form", args = { issue = node.id, team = node.team and node.team.id, child = true } } })
-	table.insert(links, { t = "action", key = "add-link", title = "Add relation",
+	table.insert(actions, { t = "action", key = "add-link", icon = "branch", title = "Add relation",
 		action = { ["do"] = "ext.call", handler = "link_form", args = { issue = node.id, team = node.team and node.team.id } } })
+	table.insert(links, { t = "section", key = "add", row = true, children = actions })
 	table.insert(children, { t = "section", key = "links", title = "Links", children = links })
 end
 

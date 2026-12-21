@@ -202,24 +202,26 @@ local function detail(issue, said)
 	end
 	Discussion.append(children, issue, said.before)
 	table.insert(children, change_form(issue, said.picked, said.was))
-	table.insert(children, {
+	local buttons = {}
+	table.insert(buttons, {
 		t = "action",
-		key = "refresh",
+		key = "refresh", icon = "clock",
 		title = "Refresh",
 		action = { ["do"] = "ext.call", handler = "open", args = { issue = issue.id, read = true } },
 	})
-	table.insert(children, {
+	table.insert(buttons, {
 		t = "action",
 		key = "open",
 		title = "Open in Linear",
 		action = { ["do"] = "open_url", url = issue.url },
 	})
-	table.insert(children, {
+	table.insert(buttons, {
 		t = "action",
 		key = "copy",
 		title = "Copy link",
 		action = { ["do"] = "copy", text = issue.url },
 	})
+	table.insert(children, { t = "section", key = "actions", row = true, children = buttons })
 	return {
 		t = "detail",
 		title = `{issue.identifier} · {short_title(issue.title)}`,

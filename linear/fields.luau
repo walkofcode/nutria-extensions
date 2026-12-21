@@ -34,7 +34,7 @@ local function append(children, node)
 		table.insert(children, { t = "fact", key = string.lower(string.gsub(pair[1], " ", "-")),
 			name = pair[1], value = pair[2] })
 	end
-	table.insert(children, { t = "action", key = "fields", title = "Edit fields",
+	table.insert(children, { t = "action", key = "fields", icon = "sliders", title = "Edit fields",
 		action = { ["do"] = "ext.call", handler = "fields", args = { issue = node.id } } })
 end
 

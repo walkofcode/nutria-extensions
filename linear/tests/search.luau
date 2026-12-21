@@ -1,5 +1,31 @@
 local world = require("./_world")
 return {
+	["a shared render stays absent and a long project list says where it ends"] = function(t)
+		local saved = { account = { name = "Sam", id = "viewer" } }
+		for n = 1, 51 do saved[`issue/{n}`] = { project = `Project {n}` } end
+		local linear = world.linear({})
+		local ext = world.start(t, linear, saved)
+		t.equal(ext.run("render", {}), nil)
+		local form = ext.run("filter", { values = {} }).tree.children[1]
+		t.equal(#form.children[1].children[1].input.options, 51)
+		t.contains(form.children[3].title, "50 synced names")
+	end,
+	["project selection limits milestones and clearing resets the count"] = function(t)
+		local linear = world.linear({
+			world.issue(1, { project = { name = "Atlas" }, projectMilestone = { name = "Preview" } }),
+			world.issue(2, { project = { name = "Orbit" }, projectMilestone = { name = "Launch" } }),
+		})
+		local ext = world.start(t, linear)
+		ext.run("sync", {})
+		local answer = ext.run("filter", { values = { project = "Orbit", milestone = "-" } })
+		local fields = answer.tree.children[1].children[1].children
+		t.equal(#fields[1].input.options, 3)
+		t.equal(#fields[2].input.options, 2)
+		t.equal(fields[2].input.options[2].title, "Launch")
+		t.equal(answer.tree.children[2].children[1].text, "2 results")
+		t.equal(answer.tree.children[2].children[2].action.handler, "clear_filters")
+		t.equal(ext.run("clear_filters", {}).window, {})
+	end,
 	["two windows retain independent filters after a reopen and the CLI searches the same fields"] = function(t)
 		local linear = world.linear({ world.issue(1) })
 		local ext = world.start(t, linear)

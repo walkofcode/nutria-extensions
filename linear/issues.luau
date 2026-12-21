@@ -71,6 +71,8 @@ local function summary(node)
 		assignee_id = field(node.assignee, "id"),
 		archived = node.archivedAt ~= nil,
 		team = field(node.team, "key"),
+		project = field(node.project, "name"),
+		milestone = field(node.projectMilestone, "name"),
 		url = node.url,
 		updated = node.updatedAt,
 	}
@@ -92,6 +94,8 @@ local function same(a, b)
 		"assignee",
 		"assignee_id",
 		"team",
+		"project",
+		"milestone",
 		"url",
 		"updated",
 	} do

@@ -36,6 +36,32 @@ local function request(filters)
 	return page
 end
 
+-- Offer names in the bounded open set. Keep a saved choice visible even if the
+-- last matching issue closed while this window was away.
+local function options(key, title, window)
+	local names, sorted = {}, {}
+	for _, issue in Issues.issues() do
+		local name = issue[key]
+		if name and not names[name] and (key == "project" or not window.project or issue.project == window.project) then
+			table.insert(sorted, name)
+			names[name] = true
+		end
+	end
+	table.sort(sorted)
+	local choices = { { title = title, value = "-" } }
+	local function add(name)
+		table.insert(choices, { title = name, value = name })
+	end
+	if window[key] then add(window[key]) end
+	for _, name in sorted do
+		if name ~= window[key] then
+			if #choices > 50 then return choices, true end
+			add(name)
+		end
+	end
+	return choices, false
+end
+
 local function form(window)
 	local fields = {}
 	local function field(key, title, options, default)
@@ -46,20 +72,35 @@ local function form(window)
 	local choices = {}
 	for _, state in states do table.insert(choices, { value = state[1], title = state[2] }) end
 	field("text", "Words in title")
-	field("project", "Project name")
-	field("milestone", "Milestone name")
+	local projects, moreProjects = options("project", "All projects", window)
+	local milestones, moreMilestones = options("milestone", "All milestones", window)
+	field("project", "Project", projects, "-")
+	field("milestone", "Milestone", milestones, "-")
 	field("state", "State", choices, "all")
 	field("mine", "Assignee", {
 		{ value = "no", title = "Anyone" }, { value = "yes", title = "Assigned to me" },
 	}, "no")
-	return { t = "form", key = "filters", title = "Search Linear", children = fields,
+	local children = {
+		{ t = "section", key = "criteria", row = true, children = { fields[2], fields[3], fields[4], fields[5] } },
+		fields[1],
+	}
+	if moreProjects or moreMilestones then
+		table.insert(children, { t = "item", key = "limit", title = "Showing 50 synced names per picker. Search other names with linear/search." })
+	end
+	return { t = "form", key = "filters", title = "Search Linear", children = children,
 		submit = { ["do"] = "ext.call", handler = "filter" } }
 end
 
 local function draw(window)
 	local page, why = request(window)
-	local children = { form(window), { t = "action", key = "clear", title = "Clear filters",
-		action = { ["do"] = "ext.call", handler = "clear_filters" } } }
+	local count = page and #page.nodes or 0
+	local more = page and page.pageInfo and page.pageInfo.hasNextPage
+	local results = if count == 1 then "1 result" elseif more then `{count}+ results` else `{count} results`
+	local children = { form(window), { t = "section", row = true, key = "results", children = {
+		{ t = "badge", key = "count", text = results },
+		{ t = "action", key = "clear", title = "Clear filters", icon = "close",
+			action = { ["do"] = "ext.call", handler = "clear_filters" } },
+	} } }
 	if not page or #page.nodes == 0 then
 		table.insert(children, { t = "empty", key = "none", text = why or "No matching issues" })
 	else
@@ -81,7 +122,10 @@ local function filter(input)
 	local window = { search = true }
 	for _, key in { "text", "project", "milestone", "state", "mine" } do
 		local value = Text.trimmed((input.values or input.window or {})[key])
-		if value ~= "" then window[key] = value end
+		if value ~= "" and not ((key == "project" or key == "milestone") and value == "-") then window[key] = value end
+	end
+	if input.window and input.window.project ~= window.project and window.milestone == input.window.milestone then
+		window.milestone = nil
 	end
 	window.after = input.args and input.args.after
 	if #json.encode(window) > 4000 then return { notice = "Shorten the search terms." } end

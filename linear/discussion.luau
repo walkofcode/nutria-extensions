@@ -46,7 +46,8 @@ local function load(id, before)
 end
 
 local function action(key, title, handler, args)
-	return { t = "action", key = key, title = title,
+	local icons = { comment = "plus", edit = "compose", reply = "arrow_up", older = "clock" }
+	return { t = "action", key = key, title = title, icon = icons[key],
 		action = { ["do"] = "ext.call", handler = handler, args = args } }
 end
 
@@ -67,10 +68,12 @@ local function append(children, issue, before)
 	end
 	Fields.append(children, node)
 	Links.append(children, node)
+	local thread = {}
+	table.insert(children, { t = "section", key = "comments", title = "Comments", children = thread })
 	local comments = Api.nodes_of(node.comments)
 	local info = node.comments and node.comments.pageInfo
 	if info and info.hasNextPage then
-		table.insert(children, action("older", "Earlier comments", "open",
+		table.insert(thread, action("older", "Earlier comments", "open",
 			{ issue = issue.id, before = info.endCursor }))
 	end
 	table.sort(comments, function(a, b) return a.createdAt < b.createdAt end)
@@ -81,19 +84,20 @@ local function append(children, issue, before)
 		local args = { issue = issue.id, target = parent or c.id, before = before }
 		local items = {
 			{ t = "markdown", key = "body", text = (Text.first_bytes(c.body, 6000)) },
-			action("reply", "Reply", "compose", args),
 		}
+		local buttons = { action("reply", "Reply", "compose", args) }
 		if c.user and c.user.id == Account.account().id and #c.body <= 6000 then
-			table.insert(items, action("edit", "Edit", "compose",
+			table.insert(buttons, action("edit", "Edit", "compose",
 				{ issue = issue.id, edit = c.id, before = before }))
 		end
 		if #c.body > 6000 then
 			table.insert(items, { t = "item", key = "cut", title = "Open in Linear to read the full comment." })
 		end
-		table.insert(children, { t = "section", key = `comment-{n}`,
+		table.insert(items, { t = "section", key = "buttons", row = true, children = buttons })
+		table.insert(thread, { t = "section", key = `comment-{n}`,
 			title = if replyTo then `↳ {author} replied to {replyTo}` elseif parent then `↳ {author} · Reply` else author, children = items })
 	end
-	table.insert(children, action("comment", "Add comment", "compose", { issue = issue.id }))
+	table.insert(thread, action("comment", "Add comment", "compose", { issue = issue.id }))
 end
 
 local function compose(input)

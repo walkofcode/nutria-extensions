@@ -19,8 +19,8 @@ return {
 			t.equal(links[n].action.call.args.issue, "i-2")
 		end
 		local forms = {}
-		for n = 5, 6 do
-			table.insert(forms, ext.run("link_form", { args = links[n].action.args }).tree.children[1])
+		for n = 1, 2 do
+			table.insert(forms, ext.run("link_form", { args = links[5].children[n].action.args }).tree.children[1])
 		end
 		linear.fail = function(op)
 			if op == "IssueRelationCreate" then

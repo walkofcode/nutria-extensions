@@ -13,7 +13,7 @@ local VIEWER = "query Viewer { viewer { id name displayName } }"
 
 -- What a page, an issue read alone and a write's answer give of an issue.
 local FIELDS = "id identifier title priority priorityLabel url updatedAt archivedAt "
-	.. "state { id name type } assignee { id name } team { key }"
+	.. "state { id name type } assignee { id name } team { key } project { name } projectMilestone { name }"
 
 local NODES = "nodes { " .. FIELDS .. " } pageInfo { hasNextPage endCursor }"
 
