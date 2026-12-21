@@ -25,6 +25,7 @@ end
 tests["a change sends only what was changed, and can be undone"] = function(t)
 	local ext, linear = synced(t)
 	local form = node(ext.run("open", { args = { issue = "i-1" } }).tree, "change")
+	linear.asked = {}
 	local answer = ext.run("edit", {
 		args = form.submit.args,
 		values = { state = "s-doing", assignee = "u-1", priority = "3" },
@@ -39,6 +40,7 @@ end
 tests["an undo leaves what was changed in Linear since"] = function(t)
 	local ext, linear = synced(t)
 	local form = node(ext.run("open", { args = { issue = "i-1" } }).tree, "change")
+	linear.asked = {}
 	local answer = ext.run("edit", { args = form.submit.args, values = { state = "s-doing" } })
 	linear.issues[1].state = { id = "s-done", name = "Done", type = "completed", position = 4 }
 	local undo = node(answer.tree, "undo").action.args

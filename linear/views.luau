@@ -1,3 +1,4 @@
+local Discussion = require("./discussion")
 -- What an issue looks like: its detail and its forms.
 
 local Account = require("./account")
@@ -199,6 +200,7 @@ local function detail(issue, said)
 			},
 		})
 	end
+	Discussion.append(children, issue, said.before)
 	table.insert(children, change_form(issue, said.picked, said.was))
 	table.insert(children, {
 		t = "action",

@@ -40,7 +40,16 @@ local shown_now = Write.shown_now
 local write = Write.write
 local written = Write.written
 
-local handlers = {}
+local Discussion = require("./discussion")
+local handlers = { compose = Discussion.compose }
+
+function handlers.post_comment(input)
+	local made, why = Discussion.post(input)
+	if not made then return { notice = why } end
+	local answer = handlers.open({ args = { issue = input.args.issue } })
+	answer.notice = answer.notice or "Comment saved"
+	return answer
+end
 
 -- What a change made, field by field from `before` to `after`, as a line says it.
 local function changes(fields, before, after)
@@ -90,7 +99,7 @@ function handlers.open(input)
 	if not issue then
 		return { notice = said }
 	end
-	return { tree = detail(issue), notice = said }
+	return { tree = detail(issue, { before = args.before }), notice = said }
 end
 
 -- `{ issue, was }` with the form's values: sends Linear what differs from `was`, keeps and
