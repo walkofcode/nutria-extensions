@@ -22,8 +22,18 @@ function handlers.clear_filters()
 end
 
 -- The sync job's tick.
-function handlers.sync()
-	nutria.storage.set("teams_ticks", (nutria.storage.get("teams_ticks") or 0) + 1)
+function handlers.sync(args)
+	-- The host runs a single job across all windows, every 15 seconds. Keep
+	-- the half-hour team clock independent of the number of visible panels.
+	local step = if args.job or args.visible ~= nil then 1 else 4
+	local ticks = (nutria.storage.get("quarters") or 0) + step
+	nutria.storage.set("quarters", ticks % 4)
+	if ticks >= 4 then
+		nutria.storage.set("teams_ticks", (nutria.storage.get("teams_ticks") or 0) + 1)
+	elseif not args.visible and nutria.storage.get("account")
+		and Account.account().key_at == nutria.secrets.set_at("token") then
+		return
+	end
 	Sync.sync(false)
 end
 

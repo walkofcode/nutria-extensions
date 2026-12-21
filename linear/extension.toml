@@ -50,7 +50,7 @@ run = "sync_now"
 
 [[jobs]]
 id = "sync"
-every = "60s"
+every = "15s"
 run = "sync"
 
 [settings.teams]
