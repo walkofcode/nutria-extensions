@@ -2,6 +2,7 @@
 -- agents, with the personal API key this machine keeps as the secret `token`. Each module gives
 -- the handlers of one part of it.
 
+local Words = require("./words")
 local Sync = require("./sync")
 
 local Search = require("./search")
@@ -20,7 +21,7 @@ function handlers.render(args)
 	local kept = Account.account()
 	if not args.window or not kept.name or kept.key_at ~= nutria.secrets.set_at("token") then return nil end
 	if args.window.search then return Search.draw(args.window) end
-	return List.publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), Issues.issues(), true)
+	return List.publish_list(Words.signed_in(kept.name), nutria.storage.get("wait"), Issues.issues(), true)
 end
 
 -- Layout belongs to the account. A window's search and page stay local to it.
@@ -30,7 +31,7 @@ function handlers.layout(input)
 	local kept = Account.account()
 	if not kept.name or kept.key_at ~= nutria.secrets.set_at("token") then return nil end
 	nutria.storage.set("layout", view)
-	List.publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), Issues.issues())
+	List.publish_list(Words.signed_in(kept.name), nutria.storage.get("wait"), Issues.issues())
 	if input.window and input.window.search then
 		return { window = input.window, tree = Search.draw(input.window) }
 	end

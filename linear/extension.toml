@@ -7,7 +7,7 @@ name = "Linear"
 description = { en = "Your Linear issues in a panel, to read and change there, and Linear's tools for agents.", es = "Tus issues de Linear en un panel, para leerlos y cambiarlos ahí, y las herramientas de Linear para agentes." }
 version = "0.4.0"
 api = 1
-ui = 3
+ui = 7
 level = "script"
 
 [placement]
@@ -74,7 +74,7 @@ run = "on_chat_removed"
 [[tools]]
 id = "search"
 run = "search"
-description = { en = "Search issue titles across Linear by project, milestone, workflow state and assignee." }
+description = { en = "Search issue titles across Linear by project, milestone, workflow state and assignee.", es = "Buscar títulos de issues en Linear por proyecto, hito, estado y responsable." }
 args = { text = "text or nothing", project = "text or nothing", milestone = "text or nothing", state = "text or nothing", mine = "true or false or nothing", after = "text or nothing" }
 writes = "no"
 

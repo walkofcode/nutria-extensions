@@ -36,9 +36,9 @@ local TEAMS_KEPT = Teams.TEAMS_KEPT
 local forget_teams = Teams.forget_teams
 local read_teams = Teams.read_teams
 local slice = Text.slice
-local NO_KEY = Words.NO_KEY
-local REFUSED = Words.REFUSED
-local UNREACHABLE = Words.UNREACHABLE
+local NO_KEY = Words.missing_key
+local REFUSED = Words.refused_key
+local UNREACHABLE = Words.unreachable
 
 -- The sync job's ticks (a minute each) between two reads of the teams.
 local TEAMS_EVERY = 30
@@ -369,7 +369,7 @@ local function sync(asked)
 	local wait = nutria.storage.get("wait")
 	if wait and os.time() < wait then
 		if signed_in then
-			publish_list(`Signed in as {kept.name}`, wait, issues())
+			publish_list(Words.signed_in(kept.name), wait, issues())
 		else
 			publish_list(UNREACHABLE, wait)
 		end
@@ -426,7 +426,7 @@ local function sync(asked)
 		if why == "refused" then
 			return refused(kept, set_at)
 		elseif why == "limited" then
-			return publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), issues())
+			return publish_list(Words.signed_in(kept.name), nutria.storage.get("wait"), issues())
 		end
 	end
 	local issues, why = read_issues(kept, set_at, teams)
@@ -436,7 +436,7 @@ local function sync(asked)
 	if why ~= "limited" then
 		read_descriptions()
 	end
-	local said = if why == "unreachable" then UNREACHABLE else `Signed in as {kept.name}`
+	local said = if why == "unreachable" then UNREACHABLE else Words.signed_in(kept.name)
 	publish_list(said, nutria.storage.get("wait"), issues)
 end
 

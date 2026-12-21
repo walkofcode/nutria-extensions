@@ -15,7 +15,8 @@ return {
 			if child.key == "links" then links = child.children end
 		end
 		for n, title in { "Parent", "Sub-issue", "Duplicate of", "Blocked by" } do
-			t.contains(links[n].title, title)
+			t.contains(links[n].title.es, "ENG-2")
+			t.contains(links[n].title.en, title)
 			t.equal(links[n].action.call.args.issue, "i-2")
 		end
 		local forms = {}

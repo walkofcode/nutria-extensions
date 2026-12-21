@@ -1,11 +1,13 @@
+local Words = require("./words")
+local pair = Words.pair
 local Api = require("./api")
 local Text = require("./text")
 local entries = {
-	{ "projects", "Projects", "projects", "id name url" },
-	{ "milestones", "Milestones", "projectMilestones", "id name targetDate project { name url }" },
-	{ "cycles", "Cycles", "cycles", "id number name team { name } startsAt endsAt" },
-	{ "documents", "Documents", "documents", "id title url" },
-	{ "teams", "Teams", "teams", "id name key" },
+	{ "projects", pair("Projects", "Proyectos"), "projects", "id name url" },
+	{ "milestones", pair("Milestones", "Hitos"), "projectMilestones", "id name targetDate project { name url }" },
+	{ "cycles", pair("Cycles", "Ciclos"), "cycles", "id number name team { name } startsAt endsAt" },
+	{ "documents", pair("Documents", "Documentos"), "documents", "id title url" },
+	{ "teams", pair("Teams", "Equipos"), "teams", "id name key" },
 }
 
 local function board()
@@ -28,8 +30,8 @@ local function navigation()
 		}
 	end
 	local buttons = {
-		choice("columns", "Board", "panel_right", columns),
-		choice("stacked", "Stacked list", "chevron_down", not columns),
+		choice("columns", pair("Board", "Tablero"), "panel_right", columns),
+		choice("stacked", pair("Stacked list", "Lista vertical"), "chevron_down", not columns),
 	}
 	for _, entry in entries do
 		table.insert(buttons, { t = "action", key = entry[1], title = entry[2],
@@ -43,7 +45,7 @@ local function page(entry, after)
 	local query = "query Browse($after: String) { " .. field .. "(first: 30, after: $after) { nodes { "
 		.. entry[4] .. " } pageInfo { hasNextPage endCursor } } }"
 	local data, why = Api.graphql("Browse", query, { after = after })
-	if not data or not data[field] then error(`Could not load {entry[2]} ({why or "missing results"}).`, 0) end
+	if not data or not data[field] then error(`Could not load {entry[2].en} ({why or "missing results"}).`, 0) end
 	return data[field]
 end
 
@@ -58,13 +60,13 @@ end
 
 function handlers.read_document(input)
 	local node = document(input.args.id)
-	local children = { { t = "action", key = "open", title = "Open in Linear",
+	local children = { { t = "action", key = "open", title = pair("Open in Linear", "Abrir en Linear"),
 		action = { ["do"] = "open_url", url = node.url } } }
 	if node.content and node.content ~= "" then
 		local excerpt = Text.first_bytes(node.content, 7600)
 		table.insert(children, { t = "markdown", key = "body", text = excerpt })
 		if #excerpt < #node.content then
-			table.insert(children, { t = "item", key = "continued", title = "Continue reading in Linear" })
+			table.insert(children, { t = "item", key = "continued", title = pair("Continue reading in Linear", "Seguir leyendo en Linear") })
 		end
 	end
 	return { tree = { t = "detail", title = Text.short_title(node.title), children = children } }
@@ -84,24 +86,28 @@ function handlers.browse(input)
 		local results = page(entry, input.args.after)
 		local children = {}
 		for i, node in results.nodes do
-			local name = node.title or node.name or `Cycle {node.number}`
-			if node.project then name = `{node.project.name} · {name}` end
-			if node.team then name = `{node.team.name} · {name}` end
-			local title = Text.short_title(name)
+			local function heading(name)
+				if node.project then name = `{node.project.name} · {name}` end
+				if node.team then name = `{node.team.name} · {name}` end
+				return Text.short_title(name)
+			end
+			local name = node.title or node.name
+			local title = heading(name or `Cycle {node.number}`)
+			local spanish = if name then title else heading(`Ciclo {node.number}`)
 			local url = node.url or (node.project and node.project.url)
 			if entry[1] == "documents" then
 				table.insert(children, { t = "action", key = `entry-{i}`, title = title,
 					action = { ["do"] = "panel.open", call = { handler = "read_document", args = { id = node.id } } } })
 			elseif url then
-				table.insert(children, { t = "action", key = `entry-{i}`, title = `{title} · Open in Linear`,
+				table.insert(children, { t = "action", key = `entry-{i}`, title = pair(`{title} · Open in Linear`, `{spanish} · Abrir en Linear`),
 					action = { ["do"] = "open_url", url = url } })
 			else
-				table.insert(children, { t = "item", key = `entry-{i}`, title = title })
+				table.insert(children, { t = "item", key = `entry-{i}`, title = if name then title else pair(title, spanish) })
 			end
 		end
-		if #children == 0 then table.insert(children, { t = "empty", text = "No results" }) end
+		if #children == 0 then table.insert(children, { t = "empty", text = pair("No results", "Sin resultados") }) end
 		if results.pageInfo and results.pageInfo.hasNextPage then
-			table.insert(children, { t = "action", key = "next", title = "Next page",
+			table.insert(children, { t = "action", key = "next", title = pair("Next page", "Página siguiente"),
 				action = { ["do"] = "ext.call", handler = "browse",
 					args = { kind = entry[1], after = results.pageInfo.endCursor } } })
 		end

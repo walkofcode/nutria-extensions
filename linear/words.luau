@@ -36,7 +36,33 @@ local function asks_to_wait(until_)
 	return `Linear asks to wait: try again in {math.max(1, until_ - os.time())} s`
 end
 
+-- Only display text is paired. Tools, notices and handler arguments keep strings.
+local function pair(en, es)
+	return { en = en, es = es }
+end
+
+local function signed_in(name)
+	return pair(`Signed in as {name}`, `Sesión iniciada como {name}`)
+end
+
+local priorities = {
+	["No priority"] = "Sin prioridad", Urgent = "Urgente", High = "Alta", Medium = "Media", Low = "Baja",
+}
+
+local function priority(label)
+	return if priorities[label] then pair(label, priorities[label]) else label
+end
+
+local KEY_HELP = "Crea una clave de API personal con permisos de lectura y escritura en Linear "
+	.. "(Ajustes › Cuenta › Seguridad y acceso) y añádela en Ajustes › Extensiones › Linear."
+
 return {
+	pair = pair,
+	priority = priority,
+	signed_in = signed_in,
+	missing_key = pair(NO_KEY, "Falta la clave de Linear. " .. KEY_HELP),
+	refused_key = pair(REFUSED, "Linear rechazó la clave. " .. KEY_HELP),
+	unreachable = pair(UNREACHABLE, "No se puede conectar con Linear"),
 	NO_KEY = NO_KEY,
 	REFUSED = REFUSED,
 	refused_of = refused_of,

@@ -1,3 +1,5 @@
+local Words = require("./words")
+local pair = Words.pair
 local Links = require("./links")
 local Fields = require("./fields")
 -- Read only the detail in front of the reader. A workspace sync never downloads comments.
@@ -31,7 +33,7 @@ local EDIT = [[mutation CommentUpdate($id: String!, $input: CommentUpdateInput!)
 local function load(id, before)
 	local wait = nutria.storage.get("wait")
 	if wait and wait > os.time() then
-		return nil, "Linear has asked us to wait before reading this issue."
+		return nil, pair("Linear has asked us to wait before reading this issue.", "Linear pide que esperemos antes de leer este issue.")
 	end
 	local data, why, answer = Api.graphql("Issue", QUERY, { id = id, before = before })
 	if why == "limited" then
@@ -40,7 +42,7 @@ local function load(id, before)
 		Account.refused(Account.account(), nutria.secrets.set_at("token"))
 	end
 	if not data or not data.issue then
-		return nil, "Could not read issue details from Linear. Try Refresh."
+		return nil, pair("Could not read issue details from Linear. Try Refresh.", "No se pudieron leer los detalles del issue. Pulsa Actualizar.")
 	end
 	return data.issue
 end
@@ -52,9 +54,9 @@ local function action(key, title, handler, args)
 end
 
 local function composer(id, target, edit, body)
-	local title = if edit then "Edit comment" elseif target then "Reply" else "Add comment"
+	local title = if edit then pair("Edit comment", "Editar comentario") elseif target then pair("Reply", "Responder") else pair("Add comment", "Añadir comentario")
 	return { t = "form", key = "comment", title = title, children = {
-		{ t = "field", key = "body", name = "body", title = "Comment",
+		{ t = "field", key = "body", name = "body", title = pair("Comment", "Comentario"),
 			input = { kind = "textarea", value = body } },
 	}, submit = { ["do"] = "ext.call", handler = "post_comment",
 		args = { issue = id, parent = target, edit = edit, id = edit or Ids.new_id() } } }
@@ -69,35 +71,40 @@ local function append(children, issue, before)
 	Fields.append(children, node)
 	Links.append(children, node)
 	local thread = {}
-	table.insert(children, { t = "section", key = "comments", title = "Comments", children = thread })
+	table.insert(children, { t = "section", key = "comments", title = pair("Comments", "Comentarios"), children = thread })
 	local comments = Api.nodes_of(node.comments)
 	local info = node.comments and node.comments.pageInfo
 	if info and info.hasNextPage then
-		table.insert(thread, action("older", "Earlier comments", "open",
+		table.insert(thread, action("older", pair("Earlier comments", "Comentarios anteriores"), "open",
 			{ issue = issue.id, before = info.endCursor }))
 	end
 	table.sort(comments, function(a, b) return a.createdAt < b.createdAt end)
 	for n, c in comments do
 		local parent = c.parent and c.parent.id
-		local author = c.user and c.user.name or "Former member"
+		local name = c.user and c.user.name
+		local author = name or "Former member"
+		local spanish = name or "Antiguo miembro"
 		local replyTo = parent and c.parent.user and c.parent.user.name
 		local args = { issue = issue.id, target = parent or c.id, before = before }
 		local items = {
 			{ t = "markdown", key = "body", text = (Text.first_bytes(c.body, 6000)) },
 		}
-		local buttons = { action("reply", "Reply", "compose", args) }
+		local buttons = { action("reply", pair("Reply", "Responder"), "compose", args) }
 		if c.user and c.user.id == Account.account().id and #c.body <= 6000 then
-			table.insert(buttons, action("edit", "Edit", "compose",
+			table.insert(buttons, action("edit", pair("Edit", "Editar"), "compose",
 				{ issue = issue.id, edit = c.id, before = before }))
 		end
 		if #c.body > 6000 then
-			table.insert(items, { t = "item", key = "cut", title = "Open in Linear to read the full comment." })
+			table.insert(items, { t = "item", key = "cut", title = pair("Open in Linear to read the full comment.", "Abre Linear para leer el comentario completo.") })
 		end
 		table.insert(items, { t = "section", key = "buttons", row = true, children = buttons })
 		table.insert(thread, { t = "section", key = `comment-{n}`,
-			title = if replyTo then `↳ {author} replied to {replyTo}` elseif parent then `↳ {author} · Reply` else author, children = items })
+			title = if replyTo then pair(`↳ {author} replied to {replyTo}`, `↳ {spanish} respondió a {replyTo}`)
+				elseif parent then pair(`↳ {author} · Reply`, `↳ {spanish} · Respuesta`)
+				else name or pair(author, spanish),
+			children = items })
 	end
-	table.insert(thread, action("comment", "Add comment", "compose", { issue = issue.id }))
+	table.insert(thread, action("comment", pair("Add comment", "Añadir comentario"), "compose", { issue = issue.id }))
 end
 
 local function compose(input)
@@ -105,7 +112,7 @@ local function compose(input)
 	local body
 	if args.edit then
 		local node, why = load(args.issue, args.before)
-		if not node then return { notice = why } end
+		if not node then return { notice = why.en } end
 		for _, c in Api.nodes_of(node.comments) do
 			if c.id == args.edit and c.user and c.user.id == Account.account().id then
 				body = c.body
@@ -113,7 +120,7 @@ local function compose(input)
 		end
 		if not body then return { notice = "Only your own comments can be edited." } end
 	end
-	return { tree = { t = "detail", title = "Discussion",
+	return { tree = { t = "detail", title = pair("Discussion", "Conversación"),
 		children = { composer(args.issue, args.target, args.edit, body) } } }
 end
 

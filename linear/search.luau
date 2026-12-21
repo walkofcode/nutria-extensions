@@ -1,3 +1,5 @@
+local Words = require("./words")
+local pair = Words.pair
 -- Window filters never change what sync keeps. Search the workspace, including issues outside
 -- the local open set, with the same query for the panel and the CLI.
 local Browse = require("./browse")
@@ -6,13 +8,13 @@ local Issues = require("./issues")
 local Text = require("./text")
 local json = require("./json")
 local states = {
-	{ "all", "All states" }, { "triage", "Triage" }, { "started", "In progress" },
-	{ "unstarted", "Todo" }, { "backlog", "Backlog" }, { "completed", "Done" }, { "canceled", "Canceled" },
+	{ "all", pair("All states", "Todos los estados") }, { "triage", pair("Triage", "Clasificación") }, { "started", pair("In progress", "En curso") },
+	{ "unstarted", pair("Todo", "Por hacer") }, { "backlog", pair("Backlog", "Pendientes") }, { "completed", pair("Done", "Finalizados") }, { "canceled", pair("Canceled", "Cancelados") },
 }
 
 local function request(filters)
 	local wait = nutria.storage.get("wait")
-	if wait and os.time() < wait then return nil, "Linear has asked us to wait." end
+	if wait and os.time() < wait then return nil, pair("Linear has asked us to wait.", "Linear nos ha pedido que esperemos.") end
 	local filter = {}
 	if filters.text then filter.title = { containsIgnoreCase = filters.text } end
 	if filters.project then filter.project = { name = { eqIgnoreCase = filters.project } } end
@@ -33,7 +35,7 @@ local function request(filters)
 	end
 	if why == "limited" then nutria.storage.set("wait", Api.wait_after(answer, true)) end
 	local page = data and (if mine then data.viewer and data.viewer.assignedIssues else data.issues)
-	if not page then return nil, "Could not search Linear. Try again." end
+	if not page then return nil, pair("Could not search Linear. Try again.", "No se pudo buscar en Linear. Vuelve a intentarlo.") end
 	return page
 end
 
@@ -72,23 +74,23 @@ local function form(window)
 	end
 	local choices = {}
 	for _, state in states do table.insert(choices, { value = state[1], title = state[2] }) end
-	field("text", "Words in title")
-	local projects, moreProjects = options("project", "Any", window)
-	local milestones, moreMilestones = options("milestone", "Any", window)
-	field("project", "Project", projects, "-")
-	field("milestone", "Milestone", milestones, "-")
-	field("state", "State", choices, "all")
-	field("mine", "Assignee", {
-		{ value = "no", title = "Anyone" }, { value = "yes", title = "Assigned to me" },
+	field("text", pair("Words in title", "Palabras del título"))
+	local projects, moreProjects = options("project", pair("Any", "Cualquiera"), window)
+	local milestones, moreMilestones = options("milestone", pair("Any", "Cualquiera"), window)
+	field("project", pair("Project", "Proyecto"), projects, "-")
+	field("milestone", pair("Milestone", "Hito"), milestones, "-")
+	field("state", pair("State", "Estado"), choices, "all")
+	field("mine", pair("Assignee", "Responsable"), {
+		{ value = "no", title = pair("Anyone", "Cualquiera") }, { value = "yes", title = pair("Assigned to me", "Asignados a mí") },
 	}, "no")
 	local children = {
 		{ t = "section", key = "criteria", row = true, children = { fields[2], fields[3], fields[4], fields[5] } },
 		fields[1],
 	}
 	if moreProjects or moreMilestones then
-		table.insert(children, { t = "item", key = "limit", title = "Showing 50 synced names per picker. Search other names with linear/search." })
+		table.insert(children, { t = "item", key = "limit", title = pair("Showing 50 synced names per picker. Search other names with linear/search.", "Se muestran 50 nombres sincronizados por selector. Busca otros con linear/search.") })
 	end
-	return { t = "form", key = "filters", title = "Search Linear", children = children,
+	return { t = "form", key = "filters", title = pair("Search Linear", "Buscar en Linear"), children = children,
 		submit = { ["do"] = "ext.call", handler = "filter" } }
 end
 
@@ -110,15 +112,17 @@ local function draw(window)
 	local page, why = request(window)
 	local count = page and #page.nodes or 0
 	local more = page and page.pageInfo and page.pageInfo.hasNextPage
-	local results = if count == 1 then "1 result" elseif more then `{count}+ results` else `{count} results`
+	local number = if more then `{count}+` else tostring(count)
+	local results = if count == 1 and not more then pair("1 result", "1 resultado")
+		else pair(`{number} results`, `{number} resultados`)
 	local children = { form(window), { t = "section", row = true, key = "results", children = {
 		{ t = "badge", key = "count", text = results },
-		{ t = "action", key = "clear", title = "Clear filters", icon = "close",
+		{ t = "action", key = "clear", title = pair("Clear filters", "Quitar filtros"), icon = "close",
 			action = { ["do"] = "ext.call", handler = "clear_filters" } },
 	} } }
 	table.insert(children, Browse.navigation())
 	if not page or #page.nodes == 0 then
-		table.insert(children, { t = "empty", key = "none", text = why or "No matching issues" })
+		table.insert(children, { t = "empty", key = "none", text = why or pair("No matching issues", "No hay issues que coincidan") })
 	else
 		local columns = {}
 		for i, group in grouped(page).groups do
@@ -128,11 +132,11 @@ local function draw(window)
 					title = `{issue.identifier} · {Text.short_title(issue.title)}`,
 					action = { ["do"] = "panel.open", call = { handler = "open", args = { issue = issue.id } } } })
 			end
-			table.insert(columns, { t = "section", key = `state-{i}`, title = group.state, children = rows })
+			table.insert(columns, { t = "section", key = `state-{i}`, title = group.issues[1].state or pair("Unknown", "Sin estado"), children = rows })
 		end
 		table.insert(children, Browse.groups(columns))
 		if page.pageInfo and page.pageInfo.hasNextPage then
-			table.insert(children, { t = "action", key = "next", title = "Next results",
+			table.insert(children, { t = "action", key = "next", title = pair("Next results", "Siguientes resultados"),
 				action = { ["do"] = "ext.call", handler = "filter", args = { after = page.pageInfo.endCursor } } })
 		end
 	end
@@ -155,7 +159,7 @@ end
 
 local function tool(input)
 	local page, why = request(input.args or {})
-	if not page then error(why, 0) end
+	if not page then error(why.en, 0) end
 	return page
 end
 

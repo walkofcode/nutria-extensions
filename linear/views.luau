@@ -1,3 +1,5 @@
+local Words = require("./words")
+local pair = Words.pair
 local Discussion = require("./discussion")
 -- What an issue looks like: its detail and its forms.
 
@@ -16,11 +18,11 @@ local short_title = Text.short_title
 
 -- Linear's priorities, as a select offers them: the value is the number Linear takes.
 local PRIORITIES = {
-	{ value = "0", title = "No priority" },
-	{ value = "1", title = "Urgent" },
-	{ value = "2", title = "High" },
-	{ value = "3", title = "Medium" },
-	{ value = "4", title = "Low" },
+	{ value = "0", title = Words.priority("No priority") },
+	{ value = "1", title = Words.priority("Urgent") },
+	{ value = "2", title = Words.priority("High") },
+	{ value = "3", title = Words.priority("Medium") },
+	{ value = "4", title = Words.priority("Low") },
 }
 
 -- The order a team's states are offered in, by type, then by position.
@@ -74,8 +76,8 @@ end
 local function assignee_options(team, also)
 	local you = account()
 	local options = {
-		{ value = you.id, title = `{you.name} (you)` },
-		{ value = "none", title = "Unassigned" },
+		{ value = you.id, title = pair(`{you.name} (you)`, `{you.name} (tú)`) },
+		{ value = "none", title = pair("Unassigned", "Sin asignar") },
 	}
 	local members = {}
 	for _, member in (team.members or {}) do
@@ -114,8 +116,9 @@ end
 -- not this one.
 local function no_team(key)
 	local said = if nutria.storage.get("teams") == nil
-		then "Linear's teams aren't read yet: Refresh reads them"
-		else `Nutria keeps no states or members for {key}: change it in Linear`
+		then pair("Linear's teams aren't read yet: Refresh reads them", "Pulsa Actualizar para cargar los equipos de Linear.")
+		else pair(`Nutria keeps no states or members for {key}: change it in Linear`,
+			`Nutria no tiene estados ni miembros de {key}. Haz el cambio en Linear.`)
 	return { t = "item", key = "no-team", title = said }
 end
 
@@ -132,16 +135,16 @@ local function change_form(issue, picked, was)
 	return {
 		t = "form",
 		key = "change",
-		title = "Change",
+		title = pair("Change", "Cambiar"),
 		children = {
-			select_field("state", "State", state_options(team), picked.state),
+			select_field("state", pair("State", "Estado"), state_options(team), picked.state),
 			select_field(
 				"assignee",
-				"Assignee",
+				pair("Assignee", "Responsable"),
 				assignee_options(team, { id = issue.assignee_id, name = issue.assignee }),
 				picked.assignee
 			),
-			select_field("priority", "Priority", PRIORITIES, picked.priority),
+			select_field("priority", pair("Priority", "Prioridad"), PRIORITIES, picked.priority),
 		},
 		submit = { ["do"] = "ext.call", handler = "edit", args = { issue = issue.id, was = was } },
 	}
@@ -162,28 +165,28 @@ local function detail(issue, said)
 		})
 	end
 	for _, f in {
-		fact("state", "State", issue.state),
-		fact("priority", "Priority", issue.priority),
-		fact("assignee", "Assignee", issue.assignee or "Unassigned"),
-		fact("team", "Team", issue.team),
+		fact("state", pair("State", "Estado"), issue.state),
+		fact("priority", pair("Priority", "Prioridad"), Words.priority(issue.priority)),
+		fact("assignee", pair("Assignee", "Responsable"), issue.assignee or pair("Unassigned", "Sin asignar")),
+		fact("team", pair("Team", "Equipo"), issue.team),
 	} do
 		table.insert(children, f)
 	end
 	local updated = seconds(issue.updated)
 	if updated then
-		table.insert(children, fact("updated", "Updated", { { since = updated }, " ago" }))
+		table.insert(children, fact("updated", pair("Updated", "Actualizado"), { pair("", "hace "), { since = updated }, pair(" ago", "") }))
 	end
 	if issue.description and issue.description ~= "" then
 		table.insert(children, { t = "markdown", key = "description", text = issue.description })
 	end
 	if issue.description_cut then
-		table.insert(children, { t = "item", key = "cut", title = "Cut at 1 KiB: the rest is in Linear" })
+		table.insert(children, { t = "item", key = "cut", title = pair("Cut at 1 KiB: the rest is in Linear", "Se muestra el primer KiB. Lee el resto en Linear.") })
 	end
 	if issue.description_unread then
 		table.insert(children, {
 			t = "item",
 			key = "unread",
-			title = "Its description is too long to read here: open it in Linear",
+			title = pair("Its description is too long to read here: open it in Linear", "La descripción es demasiado larga. Ábrela en Linear."),
 		})
 	end
 	if said.changed then
@@ -191,7 +194,7 @@ local function detail(issue, said)
 		table.insert(children, {
 			t = "action",
 			key = "undo",
-			title = "Undo",
+			title = pair("Undo", "Deshacer"),
 			icon = "close",
 			action = {
 				["do"] = "ext.call",
@@ -204,26 +207,26 @@ local function detail(issue, said)
 	table.insert(children, change_form(issue, said.picked, said.was))
 	local buttons = {}
 	table.insert(buttons, {
-		t = "action", key = "attach", title = "Attach file", icon = "paperclip",
+		t = "action", key = "attach", title = pair("Attach file", "Adjuntar archivo"), icon = "paperclip",
 		action = { ["do"] = "ext.call", handler = "pick_file",
 			args = { file_tool = "attach", args = { issue = issue.identifier } } },
 	})
 	table.insert(buttons, {
 		t = "action",
 		key = "refresh", icon = "clock",
-		title = "Refresh",
+		title = pair("Refresh", "Actualizar"),
 		action = { ["do"] = "ext.call", handler = "open", args = { issue = issue.id, read = true } },
 	})
 	table.insert(buttons, {
 		t = "action",
 		key = "open",
-		title = "Open in Linear",
+		title = pair("Open in Linear", "Abrir en Linear"),
 		action = { ["do"] = "open_url", url = issue.url },
 	})
 	table.insert(buttons, {
 		t = "action",
 		key = "copy",
-		title = "Copy link",
+		title = pair("Copy link", "Copiar enlace"),
 		action = { ["do"] = "copy", text = issue.url },
 	})
 	table.insert(children, { t = "section", key = "actions", row = true, children = buttons })
@@ -261,23 +264,23 @@ local function create_form(team, typed, id)
 	end
 	return {
 		t = "detail",
-		title = `New issue in {team.name}`,
+		title = pair(`New issue in {team.name}`, `Nuevo issue en {team.name}`),
 		children = {
 			{
 				t = "form",
 				key = "create",
 				title = "",
 				children = {
-					text_field("title", "Title", "text", typed.title),
-					text_field("description", "Description", "textarea", typed.description),
+					text_field("title", pair("Title", "Título"), "text", typed.title),
+					text_field("description", pair("Description", "Descripción"), "textarea", typed.description),
 					select_field(
 						"state",
-						"State",
+						pair("State", "Estado"),
 						states,
 						typed.state or team.default or (states[1] and states[1].value)
 					),
-					select_field("assignee", "Assignee", assignee_options(team), typed.assignee or account().id),
-					select_field("priority", "Priority", PRIORITIES, typed.priority or "0"),
+					select_field("assignee", pair("Assignee", "Responsable"), assignee_options(team), typed.assignee or account().id),
+					select_field("priority", pair("Priority", "Prioridad"), PRIORITIES, typed.priority or "0"),
 				},
 				submit = { ["do"] = "ext.call", handler = "create", args = { team = team.id, id = id } },
 			},
@@ -290,17 +293,17 @@ end
 local function lost_creation(team, typed, id)
 	return {
 		t = "detail",
-		title = `New issue in {team.name}`,
+		title = pair(`New issue in {team.name}`, `Nuevo issue en {team.name}`),
 		children = {
 			{
 				t = "item",
 				key = "lost",
-				title = "Linear may have made it: check before creating it again",
+				title = pair("Linear may have made it: check before creating it again", "Es posible que Linear ya lo haya creado. Compruébalo antes de volver a crearlo."),
 			},
 			{
 				t = "action",
 				key = "check",
-				title = "Check in Linear",
+				title = pair("Check in Linear", "Comprobar en Linear"),
 				icon = "branch",
 				action = {
 					["do"] = "ext.call",

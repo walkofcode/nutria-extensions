@@ -4,7 +4,7 @@ local List = require("./list")
 local Words = require("./words")
 
 local publish_list = List.publish_list
-local REFUSED = Words.REFUSED
+local REFUSED = Words.refused_key
 
 -- Who is signed in, kept as `account`: `refused`, when the key Linear refused was set, with the
 -- item that needs you about it; `name`, `id`, `email` and `key_at`, who the key set then is.

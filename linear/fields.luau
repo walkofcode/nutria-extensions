@@ -1,3 +1,5 @@
+local Words = require("./words")
+local pair = Words.pair
 -- Choices belong to the issue's team and project, not to the workspace-wide sync.
 local Api = require("./api")
 local Write = require("./write")
@@ -20,21 +22,21 @@ local QUERY = [[query Issue($id: String!) {
 }]]
 
 local function name(node)
-	return node and (node.name or (node.number and `Cycle {node.number}`)) or "None"
+	return node and (node.name or (node.number and pair(`Cycle {node.number}`, `Ciclo {node.number}`))) or pair("None", "Sin definir")
 end
 
 local function append(children, node)
 	local names = {}
 	for _, label in Api.nodes_of(node.labels) do table.insert(names, label.name) end
-	for _, pair in {
-		{ "Project", name(node.project) }, { "Milestone", name(node.projectMilestone) },
-		{ "Cycle", name(node.cycle) }, { "Labels", if #names > 0 then table.concat(names, ", ") else "None" },
-		{ "Estimate", tostring(node.estimate or "None") }, { "Due date", node.dueDate or "None" },
+	for _, field in {
+		{ pair("Project", "Proyecto"), name(node.project) }, { pair("Milestone", "Hito"), name(node.projectMilestone) },
+		{ pair("Cycle", "Ciclo"), name(node.cycle) }, { pair("Labels", "Etiquetas"), if #names > 0 then table.concat(names, ", ") else pair("None", "Sin definir") },
+		{ pair("Estimate", "Estimación"), if node.estimate then tostring(node.estimate) else pair("None", "Sin definir") }, { pair("Due date", "Fecha límite"), node.dueDate or pair("None", "Sin definir") },
 	} do
-		table.insert(children, { t = "fact", key = string.lower(string.gsub(pair[1], " ", "-")),
-			name = pair[1], value = pair[2] })
+		table.insert(children, { t = "fact", key = string.lower(string.gsub(field[1].en, " ", "-")),
+			name = field[1], value = field[2] })
 	end
-	table.insert(children, { t = "action", key = "fields", icon = "sliders", title = "Edit fields",
+	table.insert(children, { t = "action", key = "fields", icon = "sliders", title = pair("Edit fields", "Editar campos"),
 		action = { ["do"] = "ext.call", handler = "fields", args = { issue = node.id } } })
 end
 
@@ -49,7 +51,7 @@ local function form(input)
 			input = { kind = kind, value = value, options = options } })
 	end
 	local function pick(key, title, list, current)
-		local options = { { value = "-", title = "None" } }
+		local options = { { value = "-", title = pair("None", "Sin definir") } }
 		local seen = {}
 		local function add(item)
 			if item and not seen[item.id] then
@@ -61,23 +63,23 @@ local function form(input)
 		for _, item in Api.nodes_of(list) do add(item) end
 		field(key, title, "select", current and current.id or "-", options)
 	end
-	field("title", "Title", "text", node.title)
+	field("title", pair("Title", "Título"), "text", node.title)
 	if #(node.description or "") <= 7600 then
-		field("description", "Description", "textarea", node.description or "")
+		field("description", pair("Description", "Descripción"), "textarea", node.description or "")
 	else
-		table.insert(children, { t = "item", key = "long", title = "This description is too long to edit here." })
-		table.insert(children, { t = "action", key = "open", title = "Open in Linear",
+		table.insert(children, { t = "item", key = "long", title = pair("This description is too long to edit here.", "La descripción es demasiado larga para editarla aquí.") })
+		table.insert(children, { t = "action", key = "open", title = pair("Open in Linear", "Abrir en Linear"),
 			action = { ["do"] = "open_url", url = node.url } })
 	end
-	field("estimate", "Estimate", "text", tostring(node.estimate or ""))
-	field("dueDate", "Due date (YYYY-MM-DD)", "text", node.dueDate or "")
-	pick("projectId", "Project", node.team.projects, node.project)
-	pick("projectMilestoneId", "Milestone in current project", node.project and node.project.projectMilestones, node.projectMilestone)
-	pick("cycleId", "Cycle", node.team.cycles, node.cycle)
-	pick("addedLabelIds", "Add label", node.team.labels)
-	pick("removedLabelIds", "Remove label", node.labels)
-	return { tree = { t = "detail", title = "Edit fields", children = {
-		{ t = "form", key = "save-fields", title = "Save fields", children = children,
+	field("estimate", pair("Estimate", "Estimación"), "text", tostring(node.estimate or ""))
+	field("dueDate", pair("Due date (YYYY-MM-DD)", "Fecha límite (AAAA-MM-DD)"), "text", node.dueDate or "")
+	pick("projectId", pair("Project", "Proyecto"), node.team.projects, node.project)
+	pick("projectMilestoneId", pair("Milestone in current project", "Hito del proyecto actual"), node.project and node.project.projectMilestones, node.projectMilestone)
+	pick("cycleId", pair("Cycle", "Ciclo"), node.team.cycles, node.cycle)
+	pick("addedLabelIds", pair("Add label", "Añadir etiqueta"), node.team.labels)
+	pick("removedLabelIds", pair("Remove label", "Quitar etiqueta"), node.labels)
+	return { tree = { t = "detail", title = pair("Edit fields", "Editar campos"), children = {
+		{ t = "form", key = "save-fields", title = pair("Save fields", "Guardar campos"), children = children,
 			submit = { ["do"] = "ext.call", handler = "save_fields", args = { issue = node.id, was = was } } },
 	} } }
 end

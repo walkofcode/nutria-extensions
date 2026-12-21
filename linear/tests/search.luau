@@ -8,7 +8,7 @@ return {
 		t.equal(ext.run("render", {}), nil)
 		local form = ext.run("filter", { values = {} }).tree.children[1]
 		t.equal(#form.children[1].children[1].input.options, 51)
-		t.contains(form.children[3].title, "50 synced names")
+		t.contains(form.children[3].title.en, "50 synced names")
 	end,
 	["project selection limits milestones and clearing resets the count"] = function(t)
 		local linear = world.linear({
@@ -22,7 +22,8 @@ return {
 		t.equal(#fields[1].input.options, 3)
 		t.equal(#fields[2].input.options, 2)
 		t.equal(fields[2].input.options[2].title, "Launch")
-		t.equal(answer.tree.children[2].children[1].text, "2 results")
+		t.equal(answer.tree.children[2].children[1].text.es, "2 resultados")
+		t.equal(answer.tree.children[2].children[1].text.en, "2 results")
 		t.equal(answer.tree.children[2].children[2].action.handler, "clear_filters")
 		t.equal(ext.run("clear_filters", {}).window, {})
 	end,

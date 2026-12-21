@@ -31,7 +31,8 @@ tests["a change sends only what was changed, and can be undone"] = function(t)
 		values = { state = "s-doing", assignee = "u-1", priority = "3" },
 	})
 	t.equal(linear.asked[1].variables.input, { stateId = "s-doing" })
-	t.equal(node(answer.tree, "changed").title, "Changed: State Todo → In progress")
+	t.equal(node(answer.tree, "changed").title.es, "Cambios: Estado Todo → In progress")
+	t.equal(node(answer.tree, "changed").title.en, "Changed: State Todo → In progress")
 	local undo = node(answer.tree, "undo").action.args
 	t.contains(ext.run("undo_edit", { args = undo }).notice, "Undone: State In progress → Todo")
 	t.equal(linear.issues[1].state.name, "Todo")

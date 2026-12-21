@@ -29,7 +29,8 @@ tests["the open issues assigned to you are listed, newest first"] = function(t)
 	ext.run("sync", {})
 	local rows, says = listed(ext)
 	t.equal(rows, { "ENG-2", "ENG-1" })
-	t.equal(says, "Signed in as Sam Example")
+	t.equal(says.es, "Sesión iniciada como Sam Example")
+	t.equal(says.en, "Signed in as Sam Example")
 	t.equal(ext.storage()["cursor"], "2026-01-02T10:00:02.000Z")
 end
 
@@ -59,7 +60,7 @@ tests["the issues of the teams named are listed too, and no other's"] = function
 	ext.run("sync", {})
 	t.equal(listed(ext), { "ENG-1" })
 	local said = ext.published("linear/issue").children
-	t.equal(said[3].title, "OPS: Linear has no team OPS this key can see")
+	t.equal(said[3].title.en, "OPS: Linear has no team OPS this key can see")
 end
 
 tests["without a key it says how to make one, and asks Linear nothing"] = function(t)
@@ -67,7 +68,8 @@ tests["without a key it says how to make one, and asks Linear nothing"] = functi
 	local ext = t.start({ answers = { ["http.request"] = linear.answer } })
 	ext.run("sync", {})
 	local _, says = listed(ext)
-	t.contains(says, "No Linear key")
+	t.contains(says.es, "Falta la clave")
+	t.contains(says.en, "No Linear key")
 	t.equal(linear.asked, {})
 end
 

@@ -9,6 +9,7 @@ local Teams = require("./teams")
 local Text = require("./text")
 local Views = require("./views")
 local Words = require("./words")
+local pair = Words.pair
 local Write = require("./write")
 
 local account = Account.account
@@ -73,18 +74,23 @@ function handlers.post_comment(input)
 end
 
 -- What a change made, field by field from `before` to `after`, as a line says it.
-local function changes(fields, before, after)
+local function changes(fields, before, after, spanish)
 	local said = {}
 	for _, f in fields do
 		if f == "state" then
-			table.insert(said, `State {before.state} → {after.state}`)
+			local name = if spanish then "Estado" else "State"
+			table.insert(said, `{name} {before.state} → {after.state}`)
 		elseif f == "assignee" then
-			table.insert(
-				said,
-				`Assignee {before.assignee or "Unassigned"} → {after.assignee or "Unassigned"}`
-			)
+			local name = if spanish then "Responsable" else "Assignee"
+			local none = if spanish then "Sin asignar" else "Unassigned"
+			table.insert(said, `{name} {before.assignee or none} → {after.assignee or none}`)
 		elseif f == "priority" then
-			table.insert(said, `Priority {before.priority} → {after.priority}`)
+			local function label(value)
+				local word = Words.priority(value)
+				return if type(word) == "table" and spanish then word.es else value
+			end
+			local name = if spanish then "Prioridad" else "Priority"
+			table.insert(said, `{name} {label(before.priority)} → {label(after.priority)}`)
 		end
 	end
 	return table.concat(said, ", ")
@@ -165,7 +171,8 @@ function handlers.edit(input)
 	end
 	return {
 		tree = detail(now, {
-			changed = "Changed: " .. changes(changed, issue, now),
+			changed = pair("Changed: " .. changes(changed, issue, now),
+				"Cambios: " .. changes(changed, issue, now, true)),
 			back = back,
 			to = to,
 		}),
@@ -239,17 +246,17 @@ function handlers.new_issue(input)
 		return {
 			tree = {
 				t = "detail",
-				title = "New issue",
+				title = pair("New issue", "Nuevo issue"),
 				children = {
 					{
 						t = "item",
 						key = "no-team",
-						title = "Linear's teams aren't read yet: read them to create an issue",
+						title = pair("Linear's teams aren't read yet: read them to create an issue", "Carga los equipos de Linear para crear un issue."),
 					},
 					{
 						t = "action",
 						key = "read",
-						title = "Read Linear's teams",
+						title = pair("Read Linear's teams", "Cargar equipos de Linear"),
 						icon = "branch",
 						action = { ["do"] = "ext.call", handler = "new_issue", args = { read = true } },
 					},
@@ -269,7 +276,7 @@ function handlers.new_issue(input)
 			action = { ["do"] = "panel.open", call = { handler = "new_issue", args = { team = team.id } } },
 		})
 	end
-	return { tree = { t = "detail", title = "New issue", children = children }, notice = said }
+	return { tree = { t = "detail", title = pair("New issue", "Nuevo issue"), children = children }, notice = said }
 end
 
 -- `{ team }` with the form's values: creates the issue (`IssueCreate`), keeps and shows it if

@@ -1,3 +1,5 @@
+local Words = require("./words")
+local pair = Words.pair
 local Browse = require("./browse")
 local Search = require("./search")
 -- The list of issues, by state, that the panel shows.
@@ -27,9 +29,9 @@ local TREE_NODES = 1800
 
 -- The list's sections, by state type, in order; triage, done and canceled are left out.
 local SECTIONS = {
-	{ type = "started", title = "In progress" },
-	{ type = "unstarted", title = "Todo" },
-	{ type = "backlog", title = "Backlog" },
+	{ type = "started", title = pair("In progress", "En curso") },
+	{ type = "unstarted", title = pair("Todo", "Por hacer") },
+	{ type = "backlog", title = pair("Backlog", "Pendientes") },
 }
 
 -- Each account's tree last published, as JSON, by the account's id: one that would be the same
@@ -88,7 +90,7 @@ local function rows(list, kind, after, room)
 		table.insert(out, {
 			t = "more",
 			key = "more",
-			title = `{#list - n} more`,
+			title = pair(`{#list - n} more`, `{#list - n} más`),
 			action = { ["do"] = "ext.call", handler = "more", args = { type = kind, after = n } },
 		})
 	end
@@ -105,7 +107,7 @@ local function publish_list(account, wait, issues, draw_only)
 		table.insert(children, {
 			t = "action",
 			key = "new",
-			title = "New issue",
+			title = pair("New issue", "Nuevo issue"),
 			icon = "plus",
 			action = { ["do"] = "panel.open", call = { handler = "new_issue" } },
 		})
@@ -114,7 +116,7 @@ local function publish_list(account, wait, issues, draw_only)
 		table.insert(children, {
 			t = "item",
 			key = "wait",
-			title = { "Linear asks to wait: syncing again in ", { ["until"] = wait } },
+			title = { pair("Linear asks to wait: syncing again in ", "Linear pide esperar. Nueva sincronización en "), { ["until"] = wait } },
 		})
 	end
 	if issues then
@@ -123,7 +125,8 @@ local function publish_list(account, wait, issues, draw_only)
 			table.insert(children, {
 				t = "item",
 				key = `missing-{team}`,
-				title = `{team}: Linear has no team {team} this key can see`,
+				title = pair(`{team}: Linear has no team {team} this key can see`,
+					`Esta clave no permite ver el equipo {team} en Linear`),
 			})
 		end
 		-- A named team whose older issues went to keep yours: what is listed of it.
@@ -143,7 +146,8 @@ local function publish_list(account, wait, issues, draw_only)
 			table.insert(children, {
 				t = "item",
 				key = `cut-{team}`,
-				title = `{team}: only its {listed} newest open issues are listed (Nutria keeps {KEPT} at most)`,
+				title = pair(`{team}: only its {listed} newest open issues are listed (Nutria keeps {KEPT} at most)`,
+					`{team}: se muestran los {listed} issues abiertos más recientes (Nutria guarda hasta {KEPT})`),
 			})
 		end
 		table.insert(children, Search.form({}))
@@ -164,7 +168,7 @@ local function publish_list(account, wait, issues, draw_only)
 		if #groups > 0 then
 			table.insert(children, Browse.groups(groups))
 		else
-			table.insert(children, { t = "empty", key = "none", text = "No issues assigned to you" })
+			table.insert(children, { t = "empty", key = "none", text = pair("No issues assigned to you", "No tienes issues asignados") })
 		end
 	end
 	local tree = { t = "list", title = "Linear", children = children }
