@@ -106,8 +106,12 @@ local function draw(window)
 	else
 		for _, node in page.nodes do
 			local issue = Issues.summary(node)
+			local title = `{issue.identifier} · {Text.short_title(issue.title)}`
+			if not window.state or window.state == "all" then
+				title ..= ` · {issue.state}`
+			end
 			table.insert(children, { t = "action", key = issue.identifier,
-				title = `{issue.identifier} · {Text.short_title(issue.title)} · {issue.state}`,
+				title = title,
 				action = { ["do"] = "panel.open", call = { handler = "open", args = { issue = issue.id } } } })
 		end
 		if page.pageInfo and page.pageInfo.hasNextPage then

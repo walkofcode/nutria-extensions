@@ -33,6 +33,7 @@ return {
 		local shared = ext.published("linear/issue")
 		local a = ext.run("filter", { values = { text = "map", state = "completed", project = "Atlas",
 			milestone = "June", mine = "yes" } })
+		t.equal(a.tree.children[3].title, "ENG-1 · Example issue 1")
 		local b = ext.run("filter", { values = { text = "trail", state = "triage" } })
 		t.equal(ext.run("render", { window = a.window }), a.tree)
 		local query = linear.asked[#linear.asked]
