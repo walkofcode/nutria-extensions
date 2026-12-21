@@ -9,6 +9,13 @@ local NO_KEY = `No Linear key: {MAKE_KEY}, then add it in Settings › Extension
 local REFUSED =
 	`Linear refused the key: {MAKE_KEY}, then set it in Settings › Extensions › Linear`
 
+-- What a refused key's item says: whose it is, when the account has a name of its own.
+local function refused_of(name)
+	return if name == "Default"
+		then REFUSED
+		else `Linear refused the key of {name}: {MAKE_KEY}, then set it in Settings › Extensions › Linear`
+end
+
 local UNREACHABLE = "Linear can't be reached"
 
 -- What a write that went wrong says.
@@ -32,6 +39,7 @@ end
 return {
 	NO_KEY = NO_KEY,
 	REFUSED = REFUSED,
+	refused_of = refused_of,
 	UNREACHABLE = UNREACHABLE,
 	NOT_SENT = NOT_SENT,
 	MAYBE = MAYBE,

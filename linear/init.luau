@@ -23,7 +23,7 @@ function handlers.render(args)
 	return List.publish_list(`Signed in as {kept.name}`, nutria.storage.get("wait"), Issues.issues(), true)
 end
 
--- Layout belongs to the installation. A window's search and page stay local to it.
+-- Layout belongs to the account. A window's search and page stay local to it.
 function handlers.layout(input)
 	local view = input.args.view
 	if view ~= "columns" and view ~= "stacked" then error("Unknown layout", 0) end
@@ -61,7 +61,7 @@ function handlers.sync_now()
 	Sync.sync(true)
 end
 
-for _, part in { require("./agent"), require("./changes"), require("./forget") } do
+for _, part in { require("./agent"), require("./changes"), require("./forget"), require("./accounts") } do
 	for name, handler in part do
 		handlers[name] = handler
 	end

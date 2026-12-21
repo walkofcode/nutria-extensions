@@ -107,25 +107,29 @@ local function same(a, b)
 end
 
 -- The issues kept, by uuid: each in storage under `issue/<uuid>`, one value apiece, so none
--- nears what one value may hold; read once into memory and written as each changes.
-local kept_issues = nil
+-- nears what one value may hold; read once into memory and written as each changes. By account:
+-- each has its own storage, and this module is shared by the runs of them all.
+local kept_issues = {}
 
 local ISSUE = "issue/"
 
 -- The issues kept, read from storage the first time.
 local function issues()
-	if not kept_issues then
-		kept_issues = {}
+	local account = nutria.account().id
+	local kept = kept_issues[account]
+	if not kept then
+		kept = {}
 		for _, key in nutria.storage.keys() do
 			if string.sub(key, 1, #ISSUE) == ISSUE then
 				local issue = nutria.storage.get(key)
 				if type(issue) == "table" then
-					kept_issues[string.sub(key, #ISSUE + 1)] = issue
+					kept[string.sub(key, #ISSUE + 1)] = issue
 				end
 			end
 		end
+		kept_issues[account] = kept
 	end
-	return kept_issues
+	return kept
 end
 
 -- Keeps `issue` (none: drops the one kept) under `id`.

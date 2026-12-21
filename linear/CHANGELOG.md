@@ -1,5 +1,11 @@
 # Linear
 
+## 0.4.0
+
+- Use several workspaces at once: each is an account with its own key, issues and teams, and each project, group or all of Nutria chooses one.
+- Setting a key says at once which workspace it reaches, as whom and with how many teams, or that Linear refuses it.
+- Other teams are picked from a list instead of typed.
+
 ## 0.3.1
 
 - Linear no longer ties issues to chats: Start chat, the offers to move an issue when a chat starts or closes, an issue's card and panel in a linked chat, and the comment proposed when a turn ends are gone.

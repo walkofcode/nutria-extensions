@@ -32,8 +32,9 @@ local SECTIONS = {
 	{ type = "backlog", title = "Backlog" },
 }
 
--- The list's tree last published, as JSON: one that would be the same is not published again.
-local shown_list = nil
+-- Each account's tree last published, as JSON, by the account's id: one that would be the same
+-- is not published again.
+local shown_list = {}
 
 -- An issue's row: pressed, it opens what `open` answers, the issue's detail.
 local function row(issue)
@@ -169,12 +170,18 @@ local function publish_list(account, wait, issues, draw_only)
 	local tree = { t = "list", title = "Linear", children = children }
 	if draw_only then return tree end
 	local text = json.encode(tree)
-	if text ~= shown_list then
-		if shown_list == nil then
+	local id = nutria.account().id
+	-- An account removed and added again with the same name has no tree up, whatever was shown.
+	if not nutria.storage.get("shown") then
+		shown_list[id] = nil
+		nutria.storage.set("shown", true)
+	end
+	if text ~= shown_list[id] then
+		if shown_list[id] == nil then
 			nutria.ui.publish(OLD_SIDEBAR, "machine", nil)
 		end
 		nutria.ui.publish(LIST, "machine", tree)
-		shown_list = text
+		shown_list[id] = text
 	end
 end
 

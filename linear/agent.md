@@ -11,6 +11,8 @@ instead of `--args`. The call prints what Linear answers, or fails with Linear's
 - A call that changes something in Linear asks the user first when the chat is in Manual. Calls
   that only read don't.
 - Nutria keeps the key; you never need it, and never ask for it.
+- With several workspaces, a call acts as the one the user chose for this project:
+  `nutria ext account list linear` says which.
 
 The tools below are the ones Linear lists. Linear may add or change them: when a name is not
 found, read this guide again with `nutria ext guide linear`.

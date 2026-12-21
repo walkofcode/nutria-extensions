@@ -35,7 +35,13 @@ end
 -- A Linear that holds `issues`. `asked` keeps each operation's name and variables; `fail`, set
 -- by a test, answers an operation in its place.
 function world.linear(issues)
-	local linear = { issues = issues, asked = {}, fail = nil }
+	local linear = {
+		issues = issues,
+		asked = {},
+		fail = nil,
+		workspace = "Example Works",
+		teams = { { id = "t-ops", key = "OPS", name = "Operations" }, { id = "t-eng", key = "ENG", name = "Engineering" } },
+	}
 	local function found(id)
 		for _, issue in linear.issues do
 			if issue.id == id or issue.identifier == id then
@@ -50,6 +56,16 @@ function world.linear(issues)
 	local answers = {
 		Viewer = function()
 			return { viewer = { id = "u-1", name = "Sam Example" } }
+		end,
+		Connected = function()
+			return {
+				viewer = { name = "Sam Example" },
+				organization = { name = linear.workspace },
+				teams = { nodes = linear.teams, pageInfo = { hasNextPage = false } },
+			}
+		end,
+		TeamChoices = function()
+			return { teams = { nodes = linear.teams, pageInfo = { hasNextPage = false } } }
 		end,
 		Teams = function()
 			local team = {

@@ -29,7 +29,7 @@ local function refused(kept, set_at)
 	kept.refused = set_at
 	kept.key_at = nil
 	kept.name = nil
-	kept.item = kept.item or nutria.needs_you.add(REFUSED)
+	kept.item = kept.item or nutria.needs_you.add(Words.refused_of(nutria.account().name))
 	nutria.storage.set("account", kept)
 	publish_list(REFUSED)
 end
