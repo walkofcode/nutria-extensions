@@ -72,8 +72,8 @@ local function form(window)
 	local choices = {}
 	for _, state in states do table.insert(choices, { value = state[1], title = state[2] }) end
 	field("text", "Words in title")
-	local projects, moreProjects = options("project", "All projects", window)
-	local milestones, moreMilestones = options("milestone", "All milestones", window)
+	local projects, moreProjects = options("project", "Any", window)
+	local milestones, moreMilestones = options("milestone", "Any", window)
 	field("project", "Project", projects, "-")
 	field("milestone", "Milestone", milestones, "-")
 	field("state", "State", choices, "all")
