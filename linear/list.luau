@@ -1,3 +1,4 @@
+local Browse = require("./browse")
 local Search = require("./search")
 -- The list of issues, by state, that the panel shows.
 
@@ -145,13 +146,13 @@ local function publish_list(account, wait, issues, draw_only)
 			})
 		end
 		table.insert(children, Search.form({}))
-		local any = false
+		local groups = {}
+		table.insert(children, Browse.navigation())
 		local room = budget()
 		for _, section in SECTIONS do
 			local list = of_kind(issues, section.type)
 			if #list > 0 then
-				any = true
-				table.insert(children, {
+				table.insert(groups, {
 					t = "section",
 					key = section.type,
 					title = section.title,
@@ -159,7 +160,9 @@ local function publish_list(account, wait, issues, draw_only)
 				})
 			end
 		end
-		if not any then
+		if #groups > 0 then
+			table.insert(children, { t = "section", key = "board", board = true, children = groups })
+		else
 			table.insert(children, { t = "empty", key = "none", text = "No issues assigned to you" })
 		end
 	end

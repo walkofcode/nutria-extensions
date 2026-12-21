@@ -1,6 +1,6 @@
 # Linear
 
-Linear's tools are reached through one Nutria tool, `linear/mcp`. Name the Linear tool and give
+Linear's MCP tools are reached through `linear/mcp`. Name the Linear tool and give
 its arguments:
 
     nutria ext call linear/mcp --args '{"tool": "<name>", "args": {…}}'
@@ -31,3 +31,12 @@ Search all visible issues with `nutria ext call linear/search --args '{"text":"m
 Optional project and milestone take names. State accepts a workflow name or triage,
 started, unstarted, backlog, completed, canceled or all. Pass pageInfo.endCursor
 as after for the next page when hasNextPage is true.
+
+Use `linear/board` with the search arguments to group results by state. Browse with
+`linear/projects`, `linear/milestones`, `linear/cycles`, `linear/documents` or
+`linear/teams`. Each accepts an optional after cursor. Pass a document id as `id` to read it with `linear/documents`. Documents are read-only.
+
+Attach only a file the user chose with
+`nutria ext call linear/attach --args '{"issue":"ENG-42"}' --file <attachment-id>`.
+The file can be up to 1 MiB. A terminal user names its chat with `--chat` or passes a
+local path without `--chat`. Manual asks before upload.

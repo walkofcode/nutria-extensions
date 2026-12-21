@@ -15,7 +15,9 @@ mode = "one"
 requires = { nutria = ">=0.2.0" }
 
 [permissions]
-network = ["api.linear.app", "mcp.linear.app"]
+# Only the file selected for one attachment goes to the signed storage URL.
+selected_files = true
+network = ["api.linear.app", "mcp.linear.app", "storage.googleapis.com"]
 secrets = ["token"]
 needs_you = true
 
@@ -70,3 +72,53 @@ run = "search"
 description = { en = "Search issue titles across Linear by project, milestone, workflow state and assignee." }
 args = { text = "text or nothing", project = "text or nothing", milestone = "text or nothing", state = "text or nothing", mine = "true or false or nothing", after = "text or nothing" }
 writes = "no"
+
+[[tools]]
+id = "board"
+run = "board"
+description = { en = "Group filtered issues by state", es = "Agrupar issues filtrados por estado" }
+args = { text = "text or nothing", project = "text or nothing", milestone = "text or nothing", state = "text or nothing", mine = "true or false or nothing", after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "projects"
+run = "projects"
+description = { en = "Browse projects", es = "Explorar proyectos" }
+args = { after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "milestones"
+run = "milestones"
+description = { en = "Browse milestones", es = "Explorar hitos" }
+args = { after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "cycles"
+run = "cycles"
+description = { en = "Browse cycles", es = "Explorar ciclos" }
+args = { after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "documents"
+run = "documents"
+description = { en = "Browse documents", es = "Explorar documentos" }
+args = { id = "text or nothing", after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "teams"
+run = "teams"
+description = { en = "Browse teams", es = "Explorar equipos" }
+args = { after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "attach"
+run = "attach"
+description = { en = "Attach a selected file to an issue.", es = "Adjuntar un archivo elegido a un issue." }
+args = { issue = "text" }
+file = true
+writes = "yes"

@@ -204,6 +204,11 @@ local function detail(issue, said)
 	table.insert(children, change_form(issue, said.picked, said.was))
 	local buttons = {}
 	table.insert(buttons, {
+		t = "action", key = "attach", title = "Attach file", icon = "paperclip",
+		action = { ["do"] = "ext.call", handler = "pick_file",
+			args = { file_tool = "attach", args = { issue = issue.identifier } } },
+	})
+	table.insert(buttons, {
 		t = "action",
 		key = "refresh", icon = "clock",
 		title = "Refresh",

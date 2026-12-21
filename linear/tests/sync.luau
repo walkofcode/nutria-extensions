@@ -8,7 +8,11 @@ local OPS = { key = "OPS" }
 -- What the list says, its sections' rows by their keys.
 local function listed(ext)
 	local tree, rows = ext.published("linear/issue"), {}
-	for _, node in tree.children do
+	local groups = {}
+	for _, child in tree.children do
+		if child.board then groups = child.children end
+	end
+	for _, node in groups do
 		if node.t ~= "section" then continue end
 		for _, row in node.children or {} do
 			table.insert(rows, row.key)

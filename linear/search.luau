@@ -1,5 +1,6 @@
 -- Window filters never change what sync keeps. Search the workspace, including issues outside
 -- the local open set, with the same query for the panel and the CLI.
+local Browse = require("./browse")
 local Api = require("./api")
 local Issues = require("./issues")
 local Text = require("./text")
@@ -91,6 +92,20 @@ local function form(window)
 		submit = { ["do"] = "ext.call", handler = "filter" } }
 end
 
+local function grouped(page)
+	local groups, byName = {}, {}
+	for _, node in page.nodes do
+		local issue = Issues.summary(node)
+		local name = issue.state or "Unknown"
+		if not byName[name] then
+			byName[name] = { state = name, issues = {} }
+			table.insert(groups, byName[name])
+		end
+		table.insert(byName[name].issues, issue)
+	end
+	return { groups = groups, pageInfo = page.pageInfo }
+end
+
 local function draw(window)
 	local page, why = request(window)
 	local count = page and #page.nodes or 0
@@ -101,19 +116,21 @@ local function draw(window)
 		{ t = "action", key = "clear", title = "Clear filters", icon = "close",
 			action = { ["do"] = "ext.call", handler = "clear_filters" } },
 	} } }
+	table.insert(children, Browse.navigation())
 	if not page or #page.nodes == 0 then
 		table.insert(children, { t = "empty", key = "none", text = why or "No matching issues" })
 	else
-		for _, node in page.nodes do
-			local issue = Issues.summary(node)
-			local title = `{issue.identifier} · {Text.short_title(issue.title)}`
-			if not window.state or window.state == "all" then
-				title ..= ` · {issue.state}`
+		local columns = {}
+		for i, group in grouped(page).groups do
+			local rows = {}
+			for _, issue in group.issues do
+				table.insert(rows, { t = "action", key = issue.identifier,
+					title = `{issue.identifier} · {Text.short_title(issue.title)}`,
+					action = { ["do"] = "panel.open", call = { handler = "open", args = { issue = issue.id } } } })
 			end
-			table.insert(children, { t = "action", key = issue.identifier,
-				title = title,
-				action = { ["do"] = "panel.open", call = { handler = "open", args = { issue = issue.id } } } })
+			table.insert(columns, { t = "section", key = `state-{i}`, title = group.state, children = rows })
 		end
+		table.insert(children, { t = "section", key = "board", board = true, children = columns })
 		if page.pageInfo and page.pageInfo.hasNextPage then
 			table.insert(children, { t = "action", key = "next", title = "Next results",
 				action = { ["do"] = "ext.call", handler = "filter", args = { after = page.pageInfo.endCursor } } })
@@ -142,4 +159,4 @@ local function tool(input)
 	return page
 end
 
-return { form = form, draw = draw, filter = filter, tool = tool }
+return { board = function(input) return grouped(tool(input)) end, form = form, draw = draw, filter = filter, tool = tool }

@@ -8,7 +8,13 @@ local Search = require("./search")
 local Account = require("./account")
 local List = require("./list")
 local Issues = require("./issues")
-local handlers = { filter = Search.filter, search = Search.tool }
+local handlers = { attach = require("./attach"), filter = Search.filter, search = Search.tool, board = Search.board }
+for name, handler in require("./browse").handlers do handlers[name] = handler end
+
+-- Earlier clients without the native picker may still press this control.
+function handlers.pick_file()
+	return { notice = "Update Nutria to choose a file." }
+end
 
 function handlers.render(args)
 	local kept = Account.account()
