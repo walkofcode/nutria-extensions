@@ -553,7 +553,8 @@ end
 -- so handlers running at once never lose one another's change; kept in storage as it changes.
 local kept = nil
 
-local function keep(chat)
+-- The chats kept, loaded from storage the first time, and `chat` left out of them.
+local function kept_but(chat)
 	if kept == nil then
 		local stored = nutria.storage.get("kept") or {}
 		-- Another handler may have loaded it, and changed it, while this one waited.
@@ -567,6 +568,11 @@ local function keep(chat)
 			table.insert(now, other)
 		end
 	end
+	return now
+end
+
+local function keep(chat)
+	local now = kept_but(chat)
 	table.insert(now, chat)
 	local gone = {}
 	while #now > MAX_CHATS do
@@ -636,6 +642,16 @@ function handlers.filter(call)
 		nutria.storage.set("filter/" .. chat, filter)
 	end
 	refresh(chat)
+end
+
+-- Nutria says `chat` was removed for good or its history cleared: the filter typed for it and
+-- its place among the chats read go, and so does its tree, which a cleared chat still shows.
+function handlers.on_chat_removed(args)
+	local chat = args.chat
+	kept = kept_but(chat)
+	nutria.storage.set("kept", kept)
+	nutria.storage.delete("filter/" .. chat)
+	pcall(nutria.ui.publish, KEY, { chat = chat }, nil)
 end
 
 return handlers

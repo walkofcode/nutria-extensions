@@ -32,3 +32,8 @@ default = true
 event = "turn.ended"
 run = "on_turn_end"
 on_error = "pass"
+
+# Nutria says a chat was removed or its history cleared: what Changes kept about it goes.
+[[hooks]]
+event = "chat.removed"
+run = "on_chat_removed"

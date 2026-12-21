@@ -143,4 +143,22 @@ tests["a filter is kept for its chat"] = function(t)
 	t.ok(node(tree(ext), "file-1"))
 end
 
+tests["a chat removed leaves neither its id nor its filter in storage"] = function(t)
+	local ext = start(t, {
+		["rev-parse"] = "abc\n",
+		numstat = "1\t1\tsrc/cart.ts\0",
+		diff = CART,
+		["ls-files"] = "",
+	})
+	ext.run("filter", { scope = { kind = "chat", chat = "c1" }, values = { filter = "typed-words" } })
+	ext.run("on_turn_end", { event = "turn.ended", chat = "c2", project = "shop", turn = 3 })
+	t.contains(t.json(ext.storage()), "typed-words")
+	ext.run("on_chat_removed", { event = "chat.removed", chat = "c1", project = "shop" })
+	local stored = t.json(ext.storage())
+	t.ok(not string.find(stored, "c1", 1, true), "c1 is kept in " .. stored)
+	t.ok(not string.find(stored, "typed-words", 1, true), "the filter is kept in " .. stored)
+	t.equal(ext.storage()["kept"], { "c2" })
+	t.equal(ext.published("changes/files", { chat = "c1" }), nil)
+end
+
 return tests

@@ -57,3 +57,8 @@ label = { en = "Other teams", es = "Otros equipos" }
 description = { en = "Teams whose open issues are listed besides yours, by key: ENG, OPS", es = "Equipos cuyos issues abiertos se listan además de los tuyos, por clave: ENG, OPS" }
 type = "text"
 default = ""
+
+# Nutria says a chat was removed or its history cleared: what Linear kept about it goes.
+[[hooks]]
+event = "chat.removed"
+run = "on_chat_removed"
