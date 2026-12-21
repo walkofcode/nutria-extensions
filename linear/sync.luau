@@ -87,6 +87,16 @@ end
 -- A new pass: since the cursor, or, with none, a first pass from its first phase.
 local function new_pass(teams)
 	local since = nutria.storage.get("cursor")
+	if not since or (nutria.storage.get("passes") or 0) >= 29 then
+		-- Track only the bounded snapshot present at the start. New writes during
+		-- a multi-tick scan must survive even if no page included them.
+		local stale = {}
+		for id in issues() do
+			stale[id] = true
+		end
+		nutria.storage.delete("cut_teams")
+		return { phase = first_phases(teams)[1], stale = stale }
+	end
 	return { since = since, phase = if since then nil else first_phases(teams)[1] }
 end
 
@@ -150,6 +160,9 @@ local function read_issues(kept, set_at, teams)
 		local written = nutria.storage.get("written") or {}
 		for _, node in (if type(page.nodes) == "table" then page.nodes else {}) do
 			local issue = summary(node)
+			if pass.stale and issue.id then
+				pass.stale[issue.id] = nil
+			end
 			local kept_here = issue.id and kept_now[issue.id]
 			local here = if kept_here then kept_here.updated else written[issue.id or ""]
 			if not issue.id then
@@ -198,6 +211,12 @@ local function read_issues(kept, set_at, teams)
 			if type(pass.start) == "string" then
 				newest = pass.start
 			end
+			for id in pass.stale or {} do
+				if not written[id] then
+					keep_issue(id, nil)
+				end
+			end
+			nutria.storage.set("passes", if pass.since then (nutria.storage.get("passes") or 0) + 1 else 0)
 			nutria.storage.set("cursor", newest)
 			nutria.storage.delete("pass")
 			pass = nil
@@ -218,7 +237,12 @@ local function read_issues(kept, set_at, teams)
 			break
 		end
 	end
-	if pass then
+	if pass and pass.since and not stopped and not nutria.storage.get("wait") then
+		-- More than a tick of unrelated changes: read the current open set
+		-- next time instead of chasing a moving workspace backlog.
+		nutria.storage.delete("cursor")
+		nutria.storage.delete("pass")
+	elseif pass then
 		nutria.storage.set("pass", pass)
 	end
 	if changed then
@@ -398,7 +422,7 @@ local function sync(asked)
 		)
 		or (nutria.storage.get("teams_ticks") or 0) >= TEAMS_EVERY
 	if due then
-		local why = read_teams(kept, teams)
+		local why = read_teams(kept, teams, PASS_TRIES)
 		if why == "refused" then
 			return refused(kept, set_at)
 		elseif why == "limited" then

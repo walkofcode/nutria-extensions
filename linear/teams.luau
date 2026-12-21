@@ -28,6 +28,7 @@ local function forget_teams()
 	end
 	nutria.storage.delete("teams")
 	nutria.storage.delete("teams_for")
+	nutria.storage.delete("teams_failures")
 	nutria.storage.delete("teams_tried")
 	nutria.storage.delete("missing_teams")
 end
@@ -79,7 +80,7 @@ end
 -- order as `teams`. A named team Linear doesn't give this key is kept in `missing_teams`, for
 -- the list to say. Gives why it couldn't, if it couldn't: what was kept stays, and the read
 -- waits for the next `TEAMS_EVERY` ticks, as one that worked does.
-local function read_teams(kept, teams)
+local function read_teams(kept, teams, tries)
 	teams = slice(teams, 1, TEAMS_KEPT)
 	local data, why, answer
 	if #teams > 0 then
@@ -93,7 +94,17 @@ local function read_teams(kept, teams)
 			nutria.storage.set("wait", wait_after(answer, true))
 		end
 		nutria.storage.set("teams_ticks", 0)
-		nutria.storage.set("teams_tried", table.concat(teams, ","))
+		local failures = (nutria.storage.get("teams_failures") or 0) + 1
+		local status = answer and answer.status or 0
+		if #(nutria.storage.get("teams") or {}) == 0 and failures < (tries or 1)
+			and (status < 400 or status >= 500 or why == "limited") then
+			nutria.storage.set("teams_failures", failures)
+			nutria.storage.delete("teams_tried")
+			nutria.storage.delete("teams_for")
+		else
+			nutria.storage.delete("teams_failures")
+			nutria.storage.set("teams_tried", table.concat(teams, ","))
+		end
 		return why or "unreachable"
 	end
 	local named = {}
@@ -143,6 +154,7 @@ local function read_teams(kept, teams)
 	nutria.storage.set("teams", ids)
 	nutria.storage.set("teams_for", table.concat(teams, ","))
 	nutria.storage.set("teams_ticks", 0)
+	nutria.storage.delete("teams_failures")
 	nutria.storage.delete("teams_tried")
 	if #missing > 0 then
 		nutria.storage.set("missing_teams", missing)
