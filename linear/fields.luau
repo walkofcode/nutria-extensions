@@ -80,7 +80,8 @@ local function form(input)
 	pick("removedLabelIds", pair("Remove label", "Quitar etiqueta"), node.labels)
 	return { tree = { t = "detail", title = pair("Edit fields", "Editar campos"), children = {
 		{ t = "form", key = "save-fields", title = pair("Save fields", "Guardar campos"), children = children,
-			submit = { ["do"] = "ext.call", handler = "save_fields", args = { issue = node.id, was = was } } },
+			submit = { ["do"] = "ext.call", handler = "save_fields", args = { issue = node.id, was = was } },
+			submit_title = Words.save },
 	} } }
 end
 

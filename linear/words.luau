@@ -45,6 +45,10 @@ local function signed_in(name)
 	return pair(`Signed in as {name}`, `Sesión iniciada como {name}`)
 end
 
+-- What a form's button says: Search for what only looks, Save for what changes Linear.
+local search = pair("Search", "Buscar")
+local save = pair("Save", "Guardar")
+
 local priorities = {
 	["No priority"] = "Sin prioridad", Urgent = "Urgente", High = "Alta", Medium = "Media", Low = "Baja",
 }
@@ -58,6 +62,8 @@ local KEY_HELP = "Crea una clave de API personal con permisos de lectura y escri
 
 return {
 	pair = pair,
+	search = search,
+	save = save,
 	priority = priority,
 	signed_in = signed_in,
 	missing_key = pair(NO_KEY, "Falta la clave de Linear. " .. KEY_HELP),

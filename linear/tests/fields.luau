@@ -8,6 +8,24 @@ return {
 		t.equal(form.submit.args.was.description, nil)
 		t.equal(form.children[3].action.url, linear.issues[1].url)
 	end,
+	["each form's button says what it does"] = function(t)
+		local ext = world.start(t, world.linear({ world.issue(1) }))
+		ext.run("sync", {})
+		local save = { en = "Save", es = "Guardar" }
+		for handler, args in {
+			fields = { issue = "i-1" }, compose = { issue = "i-1" }, new_issue = { team = "t-eng" },
+			link_form = { issue = "i-1" },
+		} do
+			t.equal(ext.run(handler, { args = args }).tree.children[1].submit_title, save, handler)
+		end
+		for _, child in ext.run("open", { args = { issue = "i-1" } }).tree.children do
+			if child.t == "form" then t.equal(child.submit_title, save, child.key) end
+		end
+		local list = ext.run("filter", { values = {} }).tree
+		for _, child in list.children do
+			if child.t == "form" then t.equal(child.submit_title, { en = "Search", es = "Buscar" }) end
+		end
+	end,
 	["save only changed fields and reject invalid estimates"] = function(t)
 		local linear = world.linear({ world.issue(1, { description = "Keep", estimate = 1 }) })
 		local ext = world.start(t, linear)

@@ -91,7 +91,7 @@ local function form(window)
 		table.insert(children, { t = "item", key = "limit", title = pair("Showing 50 synced names per picker. Search other names with linear/search.", "Se muestran 50 nombres sincronizados por selector. Busca otros con linear/search.") })
 	end
 	return { t = "form", key = "filters", title = pair("Search Linear", "Buscar en Linear"), children = children,
-		submit = { ["do"] = "ext.call", handler = "filter" } }
+		submit = { ["do"] = "ext.call", handler = "filter" }, submit_title = Words.search }
 end
 
 local function grouped(page)

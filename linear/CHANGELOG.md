@@ -2,6 +2,7 @@
 
 ## 0.4.1
 
+- The buttons of the panel's forms say Search and Save.
 - The guide for agents names the command of the Nutria they work in, so its examples also run in Nutria Canary.
 
 ## 0.4.0

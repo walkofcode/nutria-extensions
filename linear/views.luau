@@ -147,6 +147,7 @@ local function change_form(issue, picked, was)
 			select_field("priority", pair("Priority", "Prioridad"), PRIORITIES, picked.priority),
 		},
 		submit = { ["do"] = "ext.call", handler = "edit", args = { issue = issue.id, was = was } },
+		submit_title = Words.save,
 	}
 end
 
@@ -283,6 +284,7 @@ local function create_form(team, typed, id)
 					select_field("priority", pair("Priority", "Prioridad"), PRIORITIES, typed.priority or "0"),
 				},
 				submit = { ["do"] = "ext.call", handler = "create", args = { team = team.id, id = id } },
+				submit_title = Words.save,
 			},
 		},
 	}

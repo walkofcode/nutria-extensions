@@ -52,12 +52,12 @@ local function form(input)
 	local forms = {
 		{ t = "form", key = "child", title = pair("Add sub-issue", "Añadir subissue"), children = { field("title", pair("Title", "Título")) },
 			submit = { ["do"] = "ext.call", handler = "add_link",
-				args = { issue = args.issue, team = args.team, child = Ids.new_id() } } },
+				args = { issue = args.issue, team = args.team, child = Ids.new_id() } }, submit_title = Words.save },
 		{ t = "form", key = "relation", title = pair("Add relation", "Añadir relación"), children = {
 			{ t = "field", key = "kind", name = "kind", title = pair("Relation", "Relación"),
 				input = { kind = "select", options = kinds, value = "related" } },
 			field("other", pair("Issue (for example ENG-42)", "Issue (por ejemplo, ENG-42)")),
-		}, submit = { ["do"] = "ext.call", handler = "add_link", args = { issue = args.issue } } },
+		}, submit = { ["do"] = "ext.call", handler = "add_link", args = { issue = args.issue } }, submit_title = Words.save },
 	}
 	return { tree = { t = "detail", title = pair("Links", "Enlaces"), children = { forms[if args.child then 1 else 2] } } }
 end

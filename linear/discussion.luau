@@ -59,7 +59,7 @@ local function composer(id, target, edit, body)
 		{ t = "field", key = "body", name = "body", title = pair("Comment", "Comentario"),
 			input = { kind = "textarea", value = body } },
 	}, submit = { ["do"] = "ext.call", handler = "post_comment",
-		args = { issue = id, parent = target, edit = edit, id = edit or Ids.new_id() } } }
+		args = { issue = id, parent = target, edit = edit, id = edit or Ids.new_id() } }, submit_title = Words.save }
 end
 
 local function append(children, issue, before)
