@@ -5,6 +5,16 @@
 - Use several workspaces at once: each is an account with its own key, issues and teams, and each project, group or all of Nutria chooses one.
 - Setting a key says at once which workspace it reaches, as whom and with how many teams, or that Linear refuses it.
 - Other teams are picked from a list instead of typed.
+- Issues show on a board, a column for each state, or in a stacked list, and Linear remembers which you chose.
+- Search all of Linear from the panel, by words in the title, project, milestone, state and assignee, and browse its projects, milestones, cycles, documents and teams.
+- An issue shows its comments: add one, reply, or edit your own.
+- Change an issue's title, description, project, milestone, cycle, labels, estimate and due date, and add sub-issues and relations to others.
+- Attach a file you choose, up to 1 MiB, to an issue. For this Linear asks for two new permissions: to read the files you choose, and to reach storage.googleapis.com, where Linear keeps them.
+- Agents can search issues, browse Linear and attach a file you chose without going through Linear's MCP server.
+- Your issues are read every 15 seconds while the panel is open, instead of every minute.
+- Reads in English or Spanish, following the language of each reader.
+- Forgets what it kept about a chat when the chat is removed or its history is cleared.
+- Needs Nutria 0.2.1.
 
 ## 0.3.1
 
