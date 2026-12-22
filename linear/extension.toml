@@ -5,14 +5,14 @@
 id = "linear"
 name = "Linear"
 description = { en = "Your Linear issues in a panel, to read and change there, and Linear's tools for agents.", es = "Tus issues de Linear en un panel, para leerlos y cambiarlos ahí, y las herramientas de Linear para agentes." }
-version = "0.4.0"
+version = "0.4.1"
 api = 1
 ui = 7
 level = "script"
 
 [placement]
 mode = "one"
-requires = { nutria = ">=0.2.1" }
+requires = { nutria = ">=0.2.2" }
 
 [permissions]
 # Only the file selected for one attachment goes to the signed storage URL.

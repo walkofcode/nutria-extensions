@@ -125,7 +125,7 @@ local function call(account, name, arguments)
 		if why then
 			error(why, 0)
 		elseif not find(listed, name) then
-			error(`Linear has no tool {name}: \`nutria ext guide linear\` lists them`, 0)
+			error(`Linear has no tool {name}: \`{nutria.cli()} ext guide linear\` lists them`, 0)
 		end
 	end
 	local sent, result = pcall(nutria.mcp.call, {

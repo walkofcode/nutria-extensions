@@ -1,5 +1,9 @@
 # Linear
 
+## 0.4.1
+
+- The guide for agents names the command of the Nutria they work in, so its examples also run in Nutria Canary.
+
 ## 0.4.0
 
 - Use several workspaces at once: each is an account with its own key, issues and teams, and each project, group or all of Nutria chooses one.

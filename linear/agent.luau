@@ -116,7 +116,8 @@ local function description(tool)
 	return table.concat(lines, "\n")
 end
 
-local function block(tool)
+-- `cli`: the command of the installation the agent works in.
+local function block(tool, cli)
 	local listed, example = arguments(tool)
 	local call = json.encode({ tool = tool.name, args = example })
 	local out = {
@@ -130,7 +131,7 @@ local function block(tool)
 	end
 	table.insert(out, "Arguments: " .. (if #listed > 0 then table.concat(listed, ", ") else "none"))
 	table.insert(out, "")
-	table.insert(out, `    nutria ext call linear/mcp --args '{call}'`)
+	table.insert(out, `    {cli} ext call linear/mcp --args '{call}'`)
 	return table.concat(out, "\n")
 end
 
@@ -152,9 +153,10 @@ function handlers.agent_guide(input)
 		return a.name < b.name
 	end)
 	local out = { "## Linear's tools", "", os.date("!As Linear listed them on %Y-%m-%d.", listed.read_at) }
+	local cli = nutria.cli()
 	for _, tool in tools do
 		table.insert(out, "")
-		table.insert(out, block(tool))
+		table.insert(out, block(tool, cli))
 	end
 	return table.concat(out, "\n")
 end

@@ -74,7 +74,7 @@ tests["an unknown name reads the list once more, then says how to list them"] = 
 	local ext = world.start(t, nil, nil, mcp)
 	ext.run("tool_mcp", call("get_issue", { id = "ENG-1" }))
 	local said = t.fails(ext.run, "tool_mcp", call("delete_everything"))
-	t.contains(said, "Linear has no tool delete_everything: `nutria ext guide linear` lists them")
+	t.contains(said, "Linear has no tool delete_everything: `nutria-test ext guide linear` lists them")
 	t.equal(mcp.count("tools/list"), 2)
 	t.equal(mcp.count("tools/call"), 1)
 end
@@ -149,7 +149,7 @@ tests["the guide lists each tool with its arguments, whether it writes, and a ca
 	t.contains(guide, "### get_issue (reads)\n\nReads an issue.\nWith its comments.\n\n")
 	t.equal(string.find(guide, "And its history", 1, true), nil)
 	t.contains(guide, "Arguments: `id` (text, required), `comments` (true or false, optional)")
-	t.contains(guide, `nutria ext call linear/mcp --args '\{"args":\{"id":"…"},"tool":"get_issue"}'`)
+	t.contains(guide, `nutria-test ext call linear/mcp --args '\{"args":\{"id":"…"},"tool":"get_issue"}'`)
 	t.contains(guide, "### save_comment (writes)")
 	t.contains(guide, "Arguments: `body` (text, required), `issueId` (text, required)")
 	t.equal(ext.run("agent_guide", { account = "default" }), guide)
