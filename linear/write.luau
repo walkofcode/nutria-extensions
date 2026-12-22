@@ -129,7 +129,7 @@ local function shown_now(issue)
 		wait = nil
 	end
 	-- Linear made the write: a list that can't be published doesn't make it an error.
-	pcall(publish_list, `Signed in as {kept.name}`, wait, issues())
+	pcall(publish_list, Words.signed_in(kept.name), wait, issues())
 end
 
 -- What a write answered of an issue, with the description kept of it: what Linear has now.
