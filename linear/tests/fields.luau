@@ -1,12 +1,28 @@
 local world = require("./_world")
 return {
-	["long descriptions cannot be replaced by a preview"] = function(t)
-		local linear = world.linear({ world.issue(1, { description = string.rep("x", 8200) }) })
+	["a description of over 8 KiB is edited and saved whole"] = function(t)
+		local text = string.rep("Línea con \"comillas\".\n", 3000)
+		local linear = world.linear({ world.issue(1, { description = text }) })
 		local ext = world.start(t, linear)
 		ext.run("sync", {})
 		local form = ext.run("fields", { args = { issue = "i-1" } }).tree.children[1]
-		t.equal(form.submit.args.was.description, nil)
-		t.equal(form.children[3].action.url, linear.issues[1].url)
+		t.equal(form.children[2].input, { kind = "textarea", value = text })
+		linear.asked = {}
+		ext.run("save_fields", { args = form.submit.args, values = { description = text .. "Fin.\n" } })
+		t.equal(linear.asked[1].variables.input, { description = text .. "Fin.\n" })
+	end,
+	["a description that would not fit in the form opens in Linear"] = function(t)
+		-- The first fits in an answer and not twice in a tree; the second in neither.
+		for _, text in { string.rep("é", 64500), string.rep("x", 300000) } do
+			local linear = world.linear({ world.issue(1, { description = text }) })
+			local ext = world.start(t, linear)
+			ext.run("sync", {})
+			local form = ext.run("fields", { args = { issue = "i-1" } }).tree.children[1]
+			t.equal(form.submit.args.was.description, nil)
+			t.equal(form.submit.args.was.title, "Example issue 1")
+			t.equal(form.children[2].title.en, "This description is too long to edit here.")
+			t.equal(form.children[3].action.url, linear.issues[1].url)
+		end
 	end,
 	["each form's button says what it does"] = function(t)
 		local ext = world.start(t, world.linear({ world.issue(1) }))

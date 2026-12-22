@@ -6,6 +6,10 @@ local Write = require("./write")
 local Text = require("./text")
 local json = require("./json")
 
+-- What a form with a long description may take of a tree's 256 KiB, encoded: the rest is for
+-- what Nutria may write longer than `json` does.
+local FORM_BYTES = 252 * 1024
+
 local QUERY = [[query Issue($id: String!) {
  issue(id: $id) {
    id title url description estimate dueDate
@@ -20,6 +24,9 @@ local QUERY = [[query Issue($id: String!) {
    }
  }
 }]]
+
+-- The same without the description, for one too long to read whole within a run.
+local WITHOUT_DESCRIPTION = string.gsub(QUERY, "url description", "url", 1)
 
 local function name(node)
 	return node and (node.name or (node.number and pair(`Cycle {node.number}`, `Ciclo {node.number}`))) or pair("None", "Sin definir")
@@ -40,10 +47,8 @@ local function append(children, node)
 		action = { ["do"] = "ext.call", handler = "fields", args = { issue = node.id } } })
 end
 
-local function form(input)
-	local data = Api.graphql("Issue", QUERY, { id = input.args.issue })
-	local node = data and data.issue
-	if not node then return { notice = "Could not load the issue fields." } end
+-- The form that edits `node`'s fields; `long`, without its description, which Linear edits.
+local function draw(node, long)
 	local children, was = {}, {}
 	local function field(key, title, kind, value, options)
 		was[key] = value
@@ -64,7 +69,7 @@ local function form(input)
 		field(key, title, "select", current and current.id or "-", options)
 	end
 	field("title", pair("Title", "Título"), "text", node.title)
-	if #(node.description or "") <= 7600 then
+	if not long then
 		field("description", pair("Description", "Descripción"), "textarea", node.description or "")
 	else
 		table.insert(children, { t = "item", key = "long", title = pair("This description is too long to edit here.", "La descripción es demasiado larga para editarla aquí.") })
@@ -78,11 +83,27 @@ local function form(input)
 	pick("cycleId", pair("Cycle", "Ciclo"), node.team.cycles, node.cycle)
 	pick("addedLabelIds", pair("Add label", "Añadir etiqueta"), node.team.labels)
 	pick("removedLabelIds", pair("Remove label", "Quitar etiqueta"), node.labels)
-	return { tree = { t = "detail", title = pair("Edit fields", "Editar campos"), children = {
+	return { t = "detail", title = pair("Edit fields", "Editar campos"), children = {
 		{ t = "form", key = "save-fields", title = pair("Save fields", "Guardar campos"), children = children,
 			submit = { ["do"] = "ext.call", handler = "save_fields", args = { issue = node.id, was = was } },
 			submit_title = Words.save },
-	} } }
+	} }
+end
+
+-- The form, with the description when it fits: the tree holds it twice, in its field and in
+-- what Save compares it with, so both count, as they are encoded.
+local function form(input)
+	local variables = { id = input.args.issue }
+	local data, why = Api.graphql("Issue", QUERY, variables, Api.DESCRIPTION_ANSWER_BYTES)
+	local long = why == "large" or why == "too_large"
+	if long then data = Api.graphql("Issue", WITHOUT_DESCRIPTION, variables) end
+	local node = data and data.issue
+	if not node then return { notice = "Could not load the issue fields." } end
+	local short = draw(node, true)
+	if not long then
+		long = #json.encode(short) + 2 * #json.encode(node.description or "") > FORM_BYTES
+	end
+	return { tree = if long then short else draw(node, false) }
 end
 
 local function save(input)
