@@ -4,7 +4,7 @@
 id = "changes"
 name = "Changes"
 description = { en = "The files changed in a chat's folder, line by line.", es = "Los archivos cambiados en la carpeta de un chat, línea por línea." }
-version = "0.2.0"
+version = "0.2.1"
 api = 1
 ui = 7
 level = "script"

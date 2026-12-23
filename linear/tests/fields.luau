@@ -60,4 +60,13 @@ return {
 		ext.run("save_fields", input)
 		t.equal(linear.asked[1].variables.input, { projectMilestoneId = "m", description = "New" })
 	end,
+	["who is signed in stays in both languages after a change"] = function(t)
+		local linear = world.linear({ world.issue(1) })
+		local ext = world.start(t, linear)
+		ext.run("sync", {})
+		local args = ext.run("fields", { args = { issue = "i-1" } }).tree.children[1].submit.args
+		t.equal(ext.run("save_fields", { args = args, values = { title = "Test" } }).notice, "Saved fields")
+		local says = ext.published("linear/issue").children[1].title
+		t.equal(says, { en = "Signed in as Sam Example", es = "Sesión iniciada como Sam Example" })
+	end,
 }
