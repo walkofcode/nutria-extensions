@@ -3,8 +3,9 @@
 ## 0.4.1
 
 - Descriptions of up to about 120 KB are edited in the panel. A longer one says so and opens in Linear, as before.
-- The buttons of the panel's forms say Search and Save.
+- The buttons of the panel's forms say Search and Save instead of Submit.
 - The guide for agents names the command of the Nutria they work in, so its examples also run in Nutria Canary.
+- Needs Nutria 0.2.2.
 
 ## 0.4.0
 
