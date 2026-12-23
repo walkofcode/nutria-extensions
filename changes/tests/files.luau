@@ -135,7 +135,7 @@ tests["a folder that can't be read says why"] = function(t)
 	)
 	t.contains(
 		why({ config = { code = 129, stdout = "", stderr = "unknown option: --no-lazy-fetch", cut = false } }),
-		"git 2.44"
+		"git 2.45"
 	)
 end
 

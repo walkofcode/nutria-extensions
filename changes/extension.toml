@@ -4,16 +4,16 @@
 id = "changes"
 name = "Changes"
 description = { en = "The files changed in a chat's folder, line by line.", es = "Los archivos cambiados en la carpeta de un chat, línea por línea." }
-version = "0.2.1"
+version = "0.2.2"
 api = 1
 ui = 7
 level = "script"
 
 [placement]
-requires = { nutria = ">=0.2.1" }
+requires = { nutria = ">=0.2.3" }
 
 [permissions]
-chats = ["read"]
+chats = ["checkout"]
 process = ["git"]
 events = ["turn.ended"]
 
