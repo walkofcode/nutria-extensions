@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.2
+
+- Asks for the chat’s folder and project without access to its messages.
+- Requires Nutria 0.2.3 and Git 2.45 or newer.
+
 ## 0.2.1
 
 - Reads in English or Spanish, following the language of each reader.
