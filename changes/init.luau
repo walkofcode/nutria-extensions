@@ -620,8 +620,8 @@ local function refresh(chat)
 		elseif found.unsafe then
 			tree = saying(words(
 				"Changes reads nothing: this machine's git can't be kept from fetching objects or "
-					.. "from running the repository's own commands, as git 2.44 and newer can.",
-				"Cambios no puede leer el repositorio. Se necesita git 2.44 o posterior para impedir "
+					.. "from running the repository's own commands, as git 2.45 and newer can.",
+				"Cambios no puede leer el repositorio. Se necesita git 2.45 o posterior para impedir "
 					.. "que git descargue objetos o ejecute comandos del repositorio."
 			))
 		elseif found.outside then
