@@ -42,7 +42,26 @@ function handlers.classify_mcp(input)
 	if not listed and nutria.secrets.set_at("token") then
 		listed = Mcp.list(account, true)
 	end
-	return if reads(Mcp.find(listed, call_args(input).tool)) then "read" else "write"
+	local call = call_args(input)
+	if reads(Mcp.find(listed, call.tool)) then
+		return "read"
+	end
+	-- Only describe the whole change. If it edits other fields too, show them all.
+	local args = call.args
+	if call.tool == "save_issue" and type(args) == "table"
+		and type(args.id) == "string" and args.id ~= ""
+		and type(args.state) == "string" and args.state ~= "" then
+		for key in args do
+			if key ~= "id" and key ~= "state" then
+				return "write"
+			end
+		end
+		return { wording = {
+			en = `change {args.id} to {args.state}`,
+			es = `cambiar {args.id} a {args.state}`,
+		} }
+	end
+	return "write"
 end
 
 -- What an argument of `schema` is, in the guide's words.

@@ -1,5 +1,10 @@
 # Linear
 
+## 0.4.4
+
+- In Manual, a change of issue state names the issue and the new state in the approval request.
+- Needs Nutria 0.2.4.
+
 ## 0.4.3
 
 - The "…" beside each file of a chat, which asked for an issue by its identifier, is gone. A file is attached from the issue itself, with "Attach file".

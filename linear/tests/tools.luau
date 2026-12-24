@@ -118,6 +118,16 @@ tests["a list that can't be read again keeps the old one"] = function(t)
 	t.equal(ext.run("classify_mcp", call("get_issue")), "read")
 end
 
+tests["a state change names the issue and state without hiding other changes"] = function(t)
+	local ext = world.start(t, nil, nil, server())
+	local args = { id = "ENG-42", state = "Done" }
+	t.equal(ext.run("classify_mcp", call("save_issue", args)), {
+		wording = { en = "change ENG-42 to Done", es = "cambiar ENG-42 a Done" },
+	})
+	args.title = "New title"
+	t.equal(ext.run("classify_mcp", call("save_issue", args)), "write")
+end
+
 tests["a call reads only for a tool Linear marks read-only"] = function(t)
 	local mcp = server()
 	local ext = world.start(t, nil, nil, mcp)
