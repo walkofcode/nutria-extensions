@@ -1,5 +1,10 @@
 # Linear
 
+## 0.4.2
+
+- In Manual, a change of issue state names the issue and the new state in the approval request.
+- Needs Nutria 0.2.3.
+
 ## 0.4.1
 
 - Descriptions of up to about 120 KB are edited in the panel. A longer one says so and opens in Linear, as before.
