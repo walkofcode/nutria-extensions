@@ -5,7 +5,7 @@
 id = "linear"
 name = "Linear"
 description = { en = "Your Linear issues in a panel, to read and change there, and Linear's tools for agents.", es = "Tus issues de Linear en un panel, para leerlos y cambiarlos ahí, y las herramientas de Linear para agentes." }
-version = "0.4.2"
+version = "0.4.3"
 api = 1
 ui = 7
 level = "script"
@@ -15,7 +15,9 @@ mode = "one"
 requires = { nutria = ">=0.2.2" }
 
 [permissions]
-network = ["api.linear.app", "mcp.linear.app"]
+# Only the file selected for one attachment goes to the signed storage URL.
+selected_files = true
+network = ["api.linear.app", "mcp.linear.app", "storage.googleapis.com"]
 secrets = ["token"]
 needs_you = true
 
@@ -117,3 +119,14 @@ run = "teams"
 description = { en = "Browse teams", es = "Explorar equipos" }
 args = { after = "text or nothing" }
 writes = "no"
+
+[[tools]]
+id = "attach"
+run = "attach"
+description = { en = "Attach a selected file to an issue.", es = "Adjuntar un archivo elegido a un issue." }
+# Nutria offers a tool that takes a file and one text beside every file of a chat, where it
+# can only ask for the issue by its identifier. The optional title keeps this one out of there:
+# a file is attached from the issue it goes to, or by an agent.
+args = { issue = "text", title = "text or nothing" }
+file = true
+writes = "yes"
