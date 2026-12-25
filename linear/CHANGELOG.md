@@ -1,5 +1,10 @@
 # Linear
 
+## 0.4.2
+
+- Files can no longer be sent to an issue: the "…" beside a file, "Attach file" in an issue and the agents' `attach` tool are gone. Linear no longer asks to read the files you choose, nor to reach storage.googleapis.com.
+- Needs Nutria 0.2.2.
+
 ## 0.4.1
 
 - Descriptions of up to about 120 KB are edited in the panel. A longer one says so and opens in Linear, as before.

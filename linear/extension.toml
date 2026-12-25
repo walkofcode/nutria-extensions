@@ -5,7 +5,7 @@
 id = "linear"
 name = "Linear"
 description = { en = "Your Linear issues in a panel, to read and change there, and Linear's tools for agents.", es = "Tus issues de Linear en un panel, para leerlos y cambiarlos ahí, y las herramientas de Linear para agentes." }
-version = "0.4.1"
+version = "0.4.2"
 api = 1
 ui = 7
 level = "script"
@@ -15,9 +15,7 @@ mode = "one"
 requires = { nutria = ">=0.2.2" }
 
 [permissions]
-# Only the file selected for one attachment goes to the signed storage URL.
-selected_files = true
-network = ["api.linear.app", "mcp.linear.app", "storage.googleapis.com"]
+network = ["api.linear.app", "mcp.linear.app"]
 secrets = ["token"]
 needs_you = true
 
@@ -119,11 +117,3 @@ run = "teams"
 description = { en = "Browse teams", es = "Explorar equipos" }
 args = { after = "text or nothing" }
 writes = "no"
-
-[[tools]]
-id = "attach"
-run = "attach"
-description = { en = "Attach a selected file to an issue.", es = "Adjuntar un archivo elegido a un issue." }
-args = { issue = "text" }
-file = true
-writes = "yes"

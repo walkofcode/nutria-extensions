@@ -37,8 +37,3 @@ as after for the next page when hasNextPage is true.
 Use `linear/board` with the search arguments to group results by state. Browse with
 `linear/projects`, `linear/milestones`, `linear/cycles`, `linear/documents` or
 `linear/teams`. Each accepts an optional after cursor. Pass a document id as `id` to read it with `linear/documents`. Documents are read-only.
-
-Attach only a file the user chose with
-`{nutria} ext call linear/attach --args '{"issue":"ENG-42"}' --file <attachment-id>`.
-The file can be up to 1 MiB. A terminal user names its chat with `--chat` or passes a
-local path without `--chat`. Manual asks before upload.
