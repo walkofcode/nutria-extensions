@@ -1,5 +1,10 @@
 # Linear
 
+## 0.4.4
+
+- Nothing changes in what Linear does. The pieces it has in common with other extensions now come from a library they share.
+- Needs Nutria 0.2.2.
+
 ## 0.4.3
 
 - The "…" beside each file of a chat, which asked for an issue by its identifier, is gone. A file is attached from the issue itself, with "Attach file".

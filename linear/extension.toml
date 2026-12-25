@@ -5,7 +5,7 @@
 id = "linear"
 name = "Linear"
 description = { en = "Your Linear issues in a panel, to read and change there, and Linear's tools for agents.", es = "Tus issues de Linear en un panel, para leerlos y cambiarlos ahí, y las herramientas de Linear para agentes." }
-version = "0.4.3"
+version = "0.4.4"
 api = 1
 ui = 7
 level = "script"
