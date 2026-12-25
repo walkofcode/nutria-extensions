@@ -1,5 +1,5 @@
-# Every change: each extension can be published as it is or as its next version, and its tests
-# pass. Nothing here asks for the `publish` environment, so nothing here can sign.
+# Every change: the library's tests pass, each extension can be published as it is or as its next
+# version, and its tests pass with the library as it is now. Nothing here asks for the `publish` environment, so nothing here can sign.
 name: Check
 
 on:
@@ -21,11 +21,23 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           token: ${{ github.token }}
+      - name: Test the library
+        run: |
+          set -euo pipefail
+          for module in lib/*.luau; do
+            name="$(basename "$module" .luau)"
+            grep -q "^modules = .*\"$name\"" lib/tests/example/library.toml ||
+              { echo "::error::lib/tests/example does not use $name, so nothing tests it"; exit 1; }
+          done
+          nutria-ext test lib/tests/example --library lib
       - name: Check and test each extension
         run: |
           set -euo pipefail
           for manifest in */extension.toml; do
             folder="${manifest%/*}"
-            nutria-ext check "$folder" "$LAST"
-            nutria-ext test "$folder"
+            before=()
+            package="$RUNNER_TEMP/last/$folder.zip"
+            if [ -f "$package" ]; then before=(--last-package "$package"); fi
+            nutria-ext check "$folder" --library lib "$LAST" ${before[@]+"${before[@]}"}
+            nutria-ext test "$folder" --library lib
           done

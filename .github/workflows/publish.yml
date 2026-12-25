@@ -58,9 +58,13 @@ jobs:
             exit 1
           fi
           folder="${TAG%%-v*}"
-          nutria-ext check "$folder" "$LAST" --tag "$TAG" | tee "$RUNNER_TEMP/checked"
-          nutria-ext test "$folder"
-          nutria-ext pack "$folder" --out "$out"
+          before=()
+          package="$RUNNER_TEMP/last/$folder.zip"
+          if [ -f "$package" ]; then before=(--last-package "$package"); fi
+          nutria-ext check "$folder" --library lib "$LAST" ${before[@]+"${before[@]}"} \
+            --tag "$TAG" | tee "$RUNNER_TEMP/checked"
+          nutria-ext test "$folder" --library lib
+          nutria-ext pack "$folder" --library lib --out "$out"
           grep '^  - ' "$RUNNER_TEMP/checked" | cut -c3- > "$RUNNER_TEMP/notes.md"
 
       # The only step that is given the key. It goes by stdin: on no command line, in no file.

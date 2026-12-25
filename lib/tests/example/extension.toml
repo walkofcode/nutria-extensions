@@ -1,0 +1,32 @@
+# An extension that uses every module of the library, for the library's own tests: they run it in
+# Nutria's host as any other's do. It is never published.
+id = "example"
+name = "Example"
+description = { en = "Uses each module of the common library, for its tests.", es = "Usa cada módulo de la biblioteca común, para sus pruebas." }
+version = "0.1.0"
+api = 1
+ui = 7
+level = "script"
+
+[placement]
+mode = "one"
+requires = { nutria = ">=0.2.2" }
+
+[permissions]
+secrets = ["token"]
+
+# What it publishes and keeps is each account's own, which only an extension with a key may have.
+[accounts]
+check = "check_account"
+
+[secrets.token]
+label = { en = "Example key", es = "Clave de ejemplo" }
+
+[[contributes.panel]]
+id = "notes"
+title = { en = "Example", es = "Ejemplo" }
+scope = "chat"
+
+[[contributes.command]]
+id = "show"
+run = "show"

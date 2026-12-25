@@ -1,0 +1,2 @@
+# Every module of `lib/`: one missing here has no tests.
+modules = ["ids", "json", "pages", "text", "words"]
