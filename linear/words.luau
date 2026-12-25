@@ -36,10 +36,7 @@ local function asks_to_wait(until_)
 	return `Linear asks to wait: try again in {math.max(1, until_ - os.time())} s`
 end
 
--- Only display text is paired. Tools, notices and handler arguments keep strings.
-local function pair(en, es)
-	return { en = en, es = es }
-end
+local pair = require("./lib/words").pair
 
 local function signed_in(name)
 	return pair(`Signed in as {name}`, `Sesión iniciada como {name}`)

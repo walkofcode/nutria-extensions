@@ -4,7 +4,7 @@ local Browse = require("./browse")
 local Search = require("./search")
 -- The list of issues, by state, that the panel shows.
 
-local json = require("./json")
+local Pages = require("./lib/pages")
 local Issues = require("./issues")
 local Text = require("./text")
 
@@ -18,25 +18,12 @@ local LIST = "linear/issue"
 -- keeps none of Linear's room.
 local OLD_SIDEBAR = "linear/issues"
 
--- The issues a section lists before the rest of it is asked for.
-local SHOWN = 50
-
--- What a list's rows may take: within a tree's limits (256 KiB, 2,000 nodes), with room for
--- the rest of the list. Rows past it are asked for with the section's rest.
-local TREE_BYTES = 200 * 1024
-
-local TREE_NODES = 1800
-
 -- The list's sections, by state type, in order; triage, done and canceled are left out.
 local SECTIONS = {
 	{ type = "started", title = pair("In progress", "En curso") },
 	{ type = "unstarted", title = pair("Todo", "Por hacer") },
 	{ type = "backlog", title = pair("Backlog", "Pendientes") },
 }
-
--- Each account's tree last published, as JSON, by the account's id: one that would be the same
--- is not published again.
-local shown_list = {}
 
 -- An issue's row: pressed, it opens what `open` answers, the issue's detail.
 local function row(issue)
@@ -65,36 +52,11 @@ local function of_kind(issues, kind)
 	return found
 end
 
--- A fresh budget for a list's rows.
-local function budget()
-	return { bytes = TREE_BYTES, nodes = TREE_NODES }
-end
-
--- The rows of `list` after the first `after`, `SHOWN` of them at most and as many as `room`
--- holds (taking from it), then the rest of it to ask for.
+-- The rows of `list`, the issues of `kind`, after the first `after`, as many as `room` holds.
 local function rows(list, kind, after, room)
-	local out = {}
-	local n = after
-	while n < #list and n < after + SHOWN do
-		local r = row(list[n + 1])
-		local bytes = #json.encode(r) + 1
-		if room.nodes < 1 or bytes > room.bytes then
-			break
-		end
-		room.nodes -= 1
-		room.bytes -= bytes
-		table.insert(out, r)
-		n += 1
-	end
-	if n < #list then
-		table.insert(out, {
-			t = "more",
-			key = "more",
-			title = pair(`{#list - n} more`, `{#list - n} más`),
-			action = { ["do"] = "ext.call", handler = "more", args = { type = kind, after = n } },
-		})
-	end
-	return out
+	return Pages.rows(list, after, room, row, function(n)
+		return { ["do"] = "ext.call", handler = "more", args = { type = kind, after = n } }
+	end)
 end
 
 -- Publishes the list: `account` first (who is signed in, or why no one is), then
@@ -153,7 +115,7 @@ local function publish_list(account, wait, issues, draw_only)
 		table.insert(children, Search.form({}))
 		local groups = {}
 		table.insert(children, Browse.navigation())
-		local room = budget()
+		local room = Pages.budget()
 		for _, section in SECTIONS do
 			local list = of_kind(issues, section.type)
 			if #list > 0 then
@@ -173,25 +135,14 @@ local function publish_list(account, wait, issues, draw_only)
 	end
 	local tree = { t = "list", title = "Linear", children = children }
 	if draw_only then return tree end
-	local text = json.encode(tree)
-	local id = nutria.account().id
-	-- An account removed and added again with the same name has no tree up, whatever was shown.
-	if not nutria.storage.get("shown") then
-		shown_list[id] = nil
-		nutria.storage.set("shown", true)
-	end
-	if text ~= shown_list[id] then
-		if shown_list[id] == nil then
-			nutria.ui.publish(OLD_SIDEBAR, "machine", nil)
-		end
-		nutria.ui.publish(LIST, "machine", tree)
-		shown_list[id] = text
-	end
+	Pages.publish(LIST, "machine", tree, function()
+		nutria.ui.publish(OLD_SIDEBAR, "machine", nil)
+	end)
 end
 
 return {
 	of_kind = of_kind,
-	budget = budget,
+	budget = Pages.budget,
 	rows = rows,
 	publish_list = publish_list,
 }

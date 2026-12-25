@@ -1,0 +1,2 @@
+# The modules of `lib/` that Linear carries, exactly the ones its code requires.
+modules = ["ids", "json", "pages", "text", "words"]

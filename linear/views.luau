@@ -4,7 +4,7 @@ local Discussion = require("./discussion")
 -- What an issue looks like: its detail and its forms.
 
 local Account = require("./account")
-local Ids = require("./ids")
+local Ids = require("./lib/ids")
 local Teams = require("./teams")
 local Text = require("./text")
 

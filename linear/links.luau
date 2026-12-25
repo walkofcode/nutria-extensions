@@ -2,7 +2,7 @@ local Words = require("./words")
 local pair = Words.pair
 local Api = require("./api")
 local Text = require("./text")
-local Ids = require("./ids")
+local Ids = require("./lib/ids")
 local Write = require("./write")
 
 local RELATE = [[mutation IssueRelationCreate($input: IssueRelationCreateInput!) {

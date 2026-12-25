@@ -7,7 +7,7 @@ local Api = require("./api")
 local Account = require("./account")
 local Write = require("./write")
 local Text = require("./text")
-local Ids = require("./ids")
+local Ids = require("./lib/ids")
 
 local QUERY = [[query Issue($id: String!, $before: String) {
  issue(id: $id) {

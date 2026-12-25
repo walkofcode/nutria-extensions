@@ -1,5 +1,10 @@
 # Linear
 
+## 0.4.5
+
+- Nothing changes in what Linear does. The pieces it has in common with other extensions now come from a library they share.
+- Needs Nutria 0.2.4.
+
 ## 0.4.4
 
 - In Manual, a change of issue state names the issue and the new state in the approval request.
