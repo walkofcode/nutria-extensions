@@ -1,5 +1,5 @@
 name: Set up
-description: Puts nutria-ext on the PATH and the last list published in RUNNER_TEMP
+description: Puts nutria-ext on the PATH, and the last list and packages published in RUNNER_TEMP
 inputs:
   token:
     description: A token that reads this repository's releases
@@ -40,3 +40,18 @@ runs:
         gh release download --repo "$GITHUB_REPOSITORY" \
           --pattern extensions.list --output "$RUNNER_TEMP/last.list"
         echo "LAST=--list=$RUNNER_TEMP/last.list" >> "$GITHUB_ENV"
+
+    # The newest package of each extension, as last/<id>.zip: `check` compares the library's
+    # modules with the ones in it, and refuses a file that is not the one in the list.
+    - name: Get the last packages
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/last"
+        [ -f "$RUNNER_TEMP/last.list" ] || exit 0
+        nutria-ext list show "$RUNNER_TEMP/last.list" > "$RUNNER_TEMP/listed"
+        awk '$3 == "sha256" && !seen[$1]++ { id = $1; getline; print id, $1 }' \
+          "$RUNNER_TEMP/listed" > "$RUNNER_TEMP/newest"
+        while read -r id url; do
+          curl -fsSL --retry 3 --output "$RUNNER_TEMP/last/$id.zip" "$url"
+        done < "$RUNNER_TEMP/newest"
