@@ -6,6 +6,7 @@ The extensions made for Nutria, an app for working with coding agents through a 
 | -- | -- | -- |
 | `changes/` | Changes | The files changed in a chat's folder, line by line |
 | `linear/` | Linear | Your Linear issues in a panel, and Linear's tools for agents |
+| `schedule/` | Schedule | Starts a session by itself at the hours you choose, with a history of how each went |
 | `voice/` | Voice | Dictation in every text box, with a private history |
 
 Each folder holds one extension: its `extension.toml`, its Luau files, its `CHANGELOG.md` and its
