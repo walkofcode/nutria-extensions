@@ -27,8 +27,8 @@ local function zone(name, offset, changes)
 			hour = p.hour,
 			minute = p.min,
 			second = p.sec,
-			weekday = p.wday,
-			offset = off,
+			weekday = (p.wday + 5) % 7 + 1,
+			offset = off // 60,
 			zone = name,
 		}
 	end

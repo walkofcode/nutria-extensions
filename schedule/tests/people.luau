@@ -287,4 +287,18 @@ return {
 		w.tool("edit", { id = "t1", agent = "", model = "", effort = "", mode = "", worktree = false })
 		t.equal({ task(w).agent, task(w).worktree, task(w).v }, { nil, nil, 2 })
 	end,
+	["a model named with its context is the one listed"] = function(t)
+		local w = W.new(t)
+		w.add({ agent = "claude", model = "big[1m]", effort = "high" })
+		w.look(w.now + 86400)
+		t.equal(w.last().options.model, "big[1m]")
+		t.contains(t.fails(w.add, { agent = "claude", model = "small[1m]", effort = "high" }), "no such effort")
+		t.contains(t.fails(w.add, { agent = "codex", model = "one[1m]" }), "no such model")
+		w.model = "small[1m]"
+		t.contains(t.fails(w.add, { effort = "high" }), "no such effort")
+		local win = w.window()
+		win.press("new")
+		win.press("first", { name = "Notes", project = "p1", text = "Tidy", kind = "days" })
+		t.ok(win.shows("As the project: Claude · Small [1m]"))
+	end,
 }

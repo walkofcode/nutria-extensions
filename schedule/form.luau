@@ -146,12 +146,17 @@ local function option_fields(f)
 	local choices = T.choices(f.project) or {}
 	local defaults = choices.defaults or {}
 	local who, efforts, seen = {}, {}, {}
-	local names = {}
+	local uses
 	for _, agent in choices.agents or {} do
-		names[agent.id] = agent.name
+		if agent.id == defaults.agent then
+			uses = agent.name
+			if defaults.model then
+				local model, context = T.model(agent, defaults.model)
+				uses ..= " · " .. (if model then model.name else defaults.model) .. (if context then " " .. context else "")
+			end
+		end
 		table.insert(who, { value = agent.id .. "/", title = agent.name })
 		for _, model in agent.models or {} do
-			names[`{agent.id}/{model.id}`] = model.name
 			table.insert(who, { value = `{agent.id}/{model.id}`, title = `{agent.name} · {model.name}` })
 			for _, effort in model.efforts or {} do
 				if not seen[effort] then
@@ -172,13 +177,6 @@ local function option_fields(f)
 			table.insert(list, { value = value, title = value })
 		end
 		return field(name, title, { kind = "select", options = list, value = value or "" })
-	end
-	local uses
-	if defaults.agent then
-		uses = names[defaults.agent] or defaults.agent
-		if defaults.model then
-			uses ..= " · " .. (names[`{defaults.agent}/{defaults.model}`] or defaults.model)
-		end
 	end
 	return {
 		select("who", pair("Agent and model", "Agente y modelo"), who, f.who, uses),

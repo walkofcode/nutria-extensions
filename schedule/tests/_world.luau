@@ -115,7 +115,7 @@ function W.new(t, with)
 				{ id = "claude", name = "Claude", models = { { id = "big", name = "Big", efforts = { "low", "high" } }, { id = "small", name = "Small", efforts = { "low" } } } },
 				{ id = "codex", name = "Codex", models = { { id = "one", name = "One", efforts = { "medium" } } } },
 			},
-			defaults = { agent = "claude", model = "big", effort = "high", mode = "auto" },
+			defaults = { agent = "claude", model = w.model or "big", effort = "high", mode = "auto" },
 		}
 	end
 	api["chats.start"] = function(a)
