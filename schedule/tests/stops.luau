@@ -131,4 +131,110 @@ return {
 			t.equal(#w.order, 0, what)
 		end)
 	end,
+	["while a change of zone is worked out: the next minute does the rest"] = function(t)
+		local hour = 3600
+		-- At 13:00 UTC the zone is another: one task is due, and all have their next hour to work
+		-- out again. Going west, the first ran at 08:00 and meets 08:00 again two hours later.
+		-- Going east, the second's next hour comes before the one it had.
+		local moved = TUESDAY + hour
+		local function finish_all(w)
+			for _, one in w.order do
+				if one.how == "going" then
+					w.settle(one, "finished", "All tidy")
+				end
+			end
+		end
+		local function prepared(from, to)
+			local w = W.new(t, { zone = from })
+			w.most_open, w.most_day = 10, 100
+			for _, when in {
+				{ kind = "days", at = { "08:00" } },
+				{ kind = "days", at = { "09:30", "18:00" } },
+				{ kind = "every", hours = 1 },
+				{ kind = "month", day = 2, at = "10:00" },
+				{ kind = "once", date = "2026-06-02", at = "11:00" },
+			} do
+				w.add({ when = when })
+			end
+			w.look(TUESDAY)
+			finish_all(w)
+			w.zone = to
+			w.now = moved
+			return w
+		end
+		-- How many have their next hour in the new zone, of how many that have one.
+		local function worked_out(w)
+			local done, all = 0, 0
+			for n = 1, 5 do
+				local live = w.get("live:t" .. n)
+				if live.next then
+					all += 1
+					if live.next > w.now and string.find(live.tag, w.zone.name, 1, true) then
+						done += 1
+					end
+				end
+			end
+			return done, all
+		end
+		-- What a day after it leaves: each session by its occasion, and how each run went.
+		local function a_day_on(w)
+			finish_all(w)
+			for half = 1, 48 do
+				w.look(moved + half * hour / 2)
+				finish_all(w)
+			end
+			local started, went = {}, {}
+			for _, one in w.order do
+				t.equal(started[one.once], nil, "started twice")
+				started[one.once] = one.options.due
+			end
+			for n = 1, 5 do
+				local rows = {}
+				for _, row in w.get("runs:t" .. n) or {} do
+					table.insert(rows, { row.once, row.how, row.why or "", row.late ~= nil })
+				end
+				went[n] = rows
+			end
+			return { started = started, went = went, needs = w.needs, closed = #w.closed }
+		end
+
+		local function moves(from, to)
+			local whole = prepared(from, to)
+			whole.look()
+			local wanted = a_day_on(whole)
+			t.ok(#whole.order > 25)
+			for _, rows in wanted.went do
+				t.ok(#rows > 0)
+				for _, row in rows do
+					t.equal(row[2], "finished")
+				end
+			end
+
+			local half_way = 0
+			for n = 1, 500 do
+				local what = `cut at call {n}`
+				local w = prepared(from, to)
+				w.stop_at = w.calls + n
+				local through = pcall(w.look)
+				local cut = w.calls >= w.stop_at
+				w.stop_at = nil
+				if not cut then
+					t.ok(through and n > 25, what)
+					t.ok(half_way > 10, "some cuts left a part done")
+					return
+				end
+				local done, all = worked_out(w)
+				if done > 0 and done < all then
+					half_way += 1
+				end
+				w.look(moved + 60)
+				done, all = worked_out(w)
+				t.equal(done, all, what)
+				t.equal(a_day_on(w), wanted, what)
+			end
+			error("it never went through")
+		end
+		moves(Zones.new_york, Zones.los_angeles)
+		moves(Zones.los_angeles, Zones.new_york)
+	end,
 }
