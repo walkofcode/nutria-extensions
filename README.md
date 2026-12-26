@@ -53,7 +53,7 @@ stops it in the middle.
 
 ## Recordings, private files, programs and jobs
 
-These need Nutria 0.2.4 or newer: say so in `placement.requires`. An extension that asks for
+These need Nutria 0.2.5 or newer: say so in `placement.requires`. An extension that asks for
 `capture`, `files` or `programs` cannot have `[accounts]`.
 
 ### `capture`: a button that records
