@@ -7,7 +7,8 @@ local pair = require("./lib/words").pair
 
 local P = {}
 
-function P.publish()
+-- The same in every project: what waits may be of any, and the list shows them all.
+function P.tree()
 	local children = {}
 	if next(nutria.storage.get("marks") or {}) then
 		table.insert(children, {
@@ -25,11 +26,18 @@ function P.publish()
 		title = pair("Open", "Abrir"),
 		action = { ["do"] = "ext.call", handler = "browse", args = { view = "list" } },
 	})
-	Pages.publish("schedule/tasks", "machine", {
-		t = "list",
-		title = pair("Scheduled", "Programadas"),
-		children = children,
-	})
+	return { t = "list", title = pair("Scheduled", "Programadas"), children = children }
+end
+
+-- In each project it is on in, since a project's section draws only what is published there.
+function P.publish()
+	local tree = P.tree()
+	for _, one in nutria.projects() do
+		if one.enabled then
+			-- One that was removed or turned off meanwhile has no section.
+			pcall(Pages.publish, "schedule/tasks", { project = one.project }, tree)
+		end
+	end
 end
 
 return P
