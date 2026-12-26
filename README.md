@@ -6,6 +6,7 @@ The extensions made for Nutria, an app for working with coding agents through a 
 | -- | -- | -- |
 | `changes/` | Changes | The files changed in a chat's folder, line by line |
 | `linear/` | Linear | Your Linear issues in a panel, and Linear's tools for agents |
+| `voice/` | Voice | Dictation in every text box, with a private history |
 
 Each folder holds one extension: its `extension.toml`, its Luau files, its `CHANGELOG.md` and its
 tests. Each extension has its own version. `lib/` holds the code they share.
@@ -28,6 +29,116 @@ Nutria's own host, says what the world answers it, and reads what it did. A file
 name starts with `_` holds what the others share. No test reaches the network.
 
 Every pull request runs the library's tests, and `check` and `test` on every extension.
+
+## What an extension can lose
+
+Nutria runs each extension's code in a process of its own, and that process can stop at any
+moment: a fault, a limit, an update of Nutria, the Mac going down. Nutria starts it again, after
+one second and then after five. The third time in ten minutes turns the extension off.
+
+Variables are gone when it stops, and so is whatever a handler was in the middle of. What stays
+is what you put in `nutria.storage`, your settings and secrets, your private files, and what
+Nutria itself still has to tell you:
+
+| What | Told again |
+| -- | -- |
+| A recording | At each start of the process and at the next recording, until your handler returns that recording's `id` |
+| The end of a program | At each start of the process, until your handler ends without an error |
+| A job that was running | Not told again: it counts as a failed run, and the next is at its time |
+
+So keep what you were given before you answer, key it by its id, and expect to be told the same
+thing twice. A handler that writes in several steps can stop between any two of them: write so
+the next start can go on from there. `voice/queue.luau` does, and `voice/tests/recovery.luau`
+stops it in the middle.
+
+## Recordings, private files, programs and jobs
+
+These need Nutria 0.2.4 or newer: say so in `placement.requires`. An extension that asks for
+`capture`, `files` or `programs` cannot have `[accounts]`.
+
+### `capture`: a button that records
+
+```toml
+[placement]
+mode = "every"                  # needed: a recording goes to the machine that has the chat
+
+[permissions]
+capture = ["audio"]
+files = { limit_mb = 2048 }     # where the recordings are kept
+
+[[contributes.capture]]
+id = "dictate"
+kind = "audio"
+title = { en = "Dictate", es = "Dictar" }
+run = "receive"
+max_minutes = 30                # 1 to 60
+```
+
+The app draws the button, records, and delivers the file. `run` is then called with `id`, `file`,
+`destination`, `seconds`, `created` and, when it is known, `chat_title`. Return `id` once you have
+it written down. Answer the box it came from when you can, from any handler:
+
+- `nutria.captures.text(id, text)` puts the text in it. An empty text says there were no words.
+- `nutria.captures.say(id, message)` says how it is going.
+- `nutria.captures.fail(id, { message = …, retry = true })` says what went wrong. With
+  `retry = false` it is over.
+
+### `files`: files of the extension's own
+
+`limit_mb` is 1 to 10240, and the person sees it before installing. `nutria.files.list()`,
+`info(id)`, `usage()` and `delete(id)` are all a script can do: it never reads the bytes. A
+program gets a file by its id, and the `audio` element of a panel plays one. Files are kept by
+project: `nutria.projects()` gives each one's `id`, `project` (its name now) and `enabled`. Keep
+what you store by that id, which a rename does not change.
+
+Files are not in Nutria's backups, and your storage is. After a restore a file can be missing, so
+ask before you use one. Uninstalling deletes them, and so does removing their project.
+
+### `programs`: an app it may run
+
+```toml
+[permissions]
+programs = ["sample"]
+
+[[programs]]
+id = "sample"
+name = "Sample"
+app = { identifier = "org.example.sample", team = "TEAMID1234", file = "Contents/MacOS/sample" }
+minutes = 30
+calls = [["read", "--json", "{file}"], ["read", "--json", "--language", "{word}", "{file}"]]
+```
+
+The person approves exactly this, and any change asks again. Nutria finds the app by its
+identifier, checks that this team signed it, and gives it only one of these calls. `{file}` is one
+of your private files. `{word}` is 1 to 64 letters, digits, `.`, `_` or `-`, and does not start
+with `-`.
+
+`nutria.programs.start({ id = "sample", call = 1, file = file, words = {}, tag = tag, done = "finished" })`
+answers `started` or `busy`, and nothing else. An extension runs one at a time and a machine two.
+There is no line in Nutria: keep your own, and try again from a job.
+
+The handler named in `done` gets `tag`, `code`, `stdout`, `stderr` and `ended`:
+
+| `ended` | What happened |
+| -- | -- |
+| `finished` | It ended by itself, with `code` |
+| `too_long` | It went over `minutes` |
+| `missing` | The app is not here, another team signed it, or it could not be started. `start` had answered `started` |
+| `interrupted` | Nutria was updated or stopped, or the extension has another version now |
+
+The program goes on when only your process stops.
+
+### `remember`: a job that keeps its time
+
+A job runs when Nutria starts and then every so often. With `remember = true` it counts from its
+last run instead, by the clock on the wall, through restarts and sleep. Its handler also gets
+`last` and `late`. Runs that were missed happen once.
+
+### `for = "user"`: a tool agents cannot use
+
+A tool with `for = "user"` is not in the agents' guide, and an agent that calls it is refused.
+Everything a shared panel publishes can be read by any agent, so publish only a way in and draw
+what is private for the window that opened it. Voice's panel does.
 
 ## The library
 
