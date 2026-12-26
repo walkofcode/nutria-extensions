@@ -45,6 +45,7 @@ Nutria itself still has to tell you:
 | -- | -- |
 | A recording | At each start of the process and at the next recording, until your handler returns that recording's `id` |
 | The end of a program | At each start of the process, until your handler ends without an error |
+| How a session it started ended | At each start of the process, until your handler ends without an error |
 | A job that was running | Not told again: it counts as a failed run, and the next is at its time |
 
 So keep what you were given before you answer, key it by its id, and expect to be told the same
@@ -143,6 +144,79 @@ last run instead, by the clock on the wall, through restarts and sleep. Its hand
 A tool with `for = "user"` is not in the agents' guide, and an agent that calls it is refused.
 Everything a shared panel publishes can be read by any agent, so publish only a way in and draw
 what is private for the window that opened it. Voice's panel does.
+
+## Sessions it starts
+
+An extension can start sessions by itself. These need Nutria 0.2.6 or newer: say so in
+`placement.requires`. `schedule/` is the example to read.
+
+```toml
+[permissions]
+chats = ["start"]
+
+[[hooks]]
+event = "chat.settled"
+run = "settled"
+```
+
+```lua
+local answer = nutria.chats.start({
+	project = project.id,          -- from nutria.projects()
+	title = "Check the links",
+	message = "Look for broken links in docs/ and list them.",
+	once = "links:2030-01-31",     -- the occasion: asked twice, it is the same session
+	due = 1896080400,              -- the hour it was for, in Unix seconds
+})
+```
+
+`agent`, `model`, `effort`, `mode` (`manual` or `auto`) and `worktree` are the project's unless
+given. `nutria.chats.choices(project.id)` lists what can be chosen there and what the project
+uses. The mode never goes over the project's, and never over Auto.
+
+The answer is `{ chat = … }`, or a `code` with its `reason`:
+
+| `code` | What it means |
+| -- | -- |
+| `open_limit` | As many of its sessions as the machine allows are under way or wait for an answer |
+| `day_limit` | It started as many as the machine allows in 24 hours. `retry_at` says when there is room |
+| `held` | A backup was restored, and the person has not chosen Continue |
+| `before_restore` | `due` is before that Continue, at `continued_at`. Leave it out: it may have run already |
+| `project` | The project is gone, or the extension is off there |
+| `mode`, `agent` | The project does not allow that mode, or that agent or model is not available |
+
+The limits are 3 at once and 20 in 24 hours for the whole machine. The person changes them in the
+extension's settings, so read the answer and never count on a number. A session that failed gives
+its place back while it is still open. One that waits for an answer keeps it.
+
+Nobody is looking at a session that starts by itself. Say so in `message`, ask for questions in a
+form, and ask for a last message that can be read as a summary. It can have workers, and cannot
+start another orchestrator.
+
+### How it ended
+
+The handler of `chat.settled` gets `chat`, `once`, `how` and `said`, the start of its last message:
+
+| `how` | What happened |
+| -- | -- |
+| `needs_you` | It asked something. It is told again when it goes on and ends |
+| `finished` | It and its workers have been quiet for half a minute, and its last turn ended well |
+| `failed` | Its last turn did not end well, or it could not be started |
+| `closed` | It was closed or removed before it ended |
+
+`nutria.chats.close({ chat = chat })` closes one that finished, with its workers. It answers
+`false` when it did not: the person wrote in it, so it is theirs, or something in it goes on. An
+answer to what it asked is not writing in it.
+
+### Stopping halfway
+
+Your process can stop between any two lines, so write the occasion in `nutria.storage` before you
+call `start`, and use the same `once` when you try again. Keep how it ended before you close it.
+Each of those can then be done twice and still give one session, closed once.
+
+`nutria.storage.replace(key, was, value)` writes only if the value is still `was`, which is what
+keeps two handlers from undoing each other. `nutria.time.at(seconds)` gives a moment in the
+machine's own time zone. `nutria.time.of({ year, month, day, hour, minute })` gives the moment of a
+local hour, and says when a change of the clock skipped it or repeats it.
 
 ## The library
 
