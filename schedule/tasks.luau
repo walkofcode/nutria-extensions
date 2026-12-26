@@ -76,6 +76,19 @@ local function named(list, id)
 	return nil
 end
 
+-- The model of `agent` that `id` names, and what `id` adds to it. Claude's may say how much
+-- context it has, as in `big[1m]`, and is listed without it. Nutria takes a model's full name
+-- too, which it doesn't tell: that one is not found here.
+function T.model(agent, id)
+	local model, context = named(agent.models, id), nil
+	if not model and id and agent.id == "claude" then
+		local listed
+		listed, context = string.match(id, "^([^%[%]]+)(%[[^%[%]]+%])$")
+		model = named(agent.models, listed)
+	end
+	return model, if model then context else nil
+end
+
 -- What the project can start a session with; nothing when Nutria can't say.
 function T.choices(project)
 	local ok, choices = pcall(nutria.chats.choices, project)
@@ -103,7 +116,7 @@ local function check_options(f, project)
 	end
 	-- The project's model is of the project's agent: another one starts with its own.
 	local model_id = f.model or (if agent.id == defaults.agent then defaults.model else nil)
-	local model = named(agent.models, model_id)
+	local model = T.model(agent, model_id)
 	if f.model and not model then
 		return pair("That agent has no such model.", "Ese agente no tiene ese modelo.")
 	end
