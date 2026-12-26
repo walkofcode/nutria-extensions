@@ -50,7 +50,7 @@ function H.save(page, key)
 	page.bytes = 0
 	page.reserve = 0
 	for _, row in page.rows do
-		page.bytes += size(row.text)
+		page.bytes += size(row.text) + #(row.chat_title or "")
 		if row.state == "waiting" or row.state == "working" then
 			page.reserve += math.max(0, 140420 - size(row.text))
 		end

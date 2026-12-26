@@ -1,6 +1,17 @@
 local W = require("./_world")
 local sample = '{"version":4,"status":"ok","text":"private words"}'
 return {
+	["only the private detail remembers the chat title at delivery"] = function(t)
+		local w = W.new(t)
+		w.receive("a",0,"Sample discussion")
+		w.restart()
+		w.finish("finished",sample)
+		t.equal(w.read("a").chat_title,"Sample discussion")
+		local scope = {kind="project",project="sample"}
+		local detail = w.run("browse",{scope=scope,args={id="a"}})
+		t.contains(t.json(detail.tree),"Sample discussion")
+		t.ok(not string.find(t.json(w.run("render",{scope=scope})),"Sample discussion",1,true))
+	end,
 	["only the window sees the search, detail, audio and confirmations"] = function(t)
 		local w = W.new(t)
 		w.receive("a")
