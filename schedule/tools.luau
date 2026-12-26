@@ -59,9 +59,9 @@ local function when_given(when)
 	}
 end
 
-local function described(task, clock, projects)
+local function described(task, clock, projects, held)
 	local live = T.live(task.id)
-	local last = Runs.rows(task.id)[1]
+	local last = Runs.seen(task.id, held)[1]
 	return {
 		id = task.id,
 		name = task.name,
@@ -76,15 +76,15 @@ local function described(task, clock, projects)
 end
 
 -- A task whole, as `show` gives it and as whoever turns it on has to read it.
-local function whole(task, clock, runs)
-	local out = described(task, clock, T.projects())
+local function whole(task, clock, runs, held)
+	local out = described(task, clock, T.projects(), held)
 	out.zone = clock.at(clock.now).zone
 	out.text = T.text(task)
 	out.agent, out.model, out.effort = task.agent, task.model, task.effort
 	out.mode, out.worktree = task.mode, task.worktree
 	out.late = task.late or "run"
 	out.history = {}
-	for i, row in Runs.rows(task.id) do
+	for i, row in Runs.seen(task.id, held) do
 		if i > runs then
 			break
 		end
@@ -116,16 +116,16 @@ function H.tool_list(input)
 	for _, id in T.ids() do
 		local task = T.get(id)
 		if task and (not wanted or task.project == wanted) then
-			table.insert(tasks, described(task, clock, projects))
+			table.insert(tasks, described(task, clock, projects, held))
 		end
 	end
 	return { zone = clock.at(clock.now).zone, tasks = tasks }
 end
 
 function H.tool_show(input)
-	local task = named(input)
+	local task, by_agent = named(input)
 	local runs = math.clamp(math.floor(input.args.runs or 5), 0, Runs.KEPT)
-	return whole(task, Clock.read(), runs)
+	return whole(task, Clock.read(), runs, by_agent and task.project or nil)
 end
 
 local function fields(args, project)
@@ -147,7 +147,7 @@ local WAITS = "It does not run until the user turns it on, in Scheduled, after r
 
 local function answer(task, clock, by_agent)
 	L.plan(task.id, task, clock)
-	local out = described(T.get(task.id) or task, clock, T.projects())
+	local out = described(T.get(task.id) or task, clock, T.projects(), by_agent and task.project or nil)
 	if task.state == "waiting" then
 		out.note = if by_agent then WAITS else "It waits to be turned on."
 	end
@@ -204,9 +204,9 @@ function H.tool_edit(input)
 end
 
 function H.tool_pause(input)
-	local task = named(input)
+	local task, by_agent = named(input)
 	T.set_state(task.id, "paused")
-	return described(T.get(task.id) or task, Clock.read(), T.projects())
+	return described(T.get(task.id) or task, Clock.read(), T.projects(), by_agent and task.project or nil)
 end
 
 local function check_version(task, version, clock, what)
@@ -222,7 +222,7 @@ function H.tool_resume(input)
 	local clock = Clock.read()
 	if by_agent then
 		if task.state == "on" then
-			return described(task, clock, T.projects())
+			return described(task, clock, T.projects(), task.project)
 		end
 		T.set_state(task.id, "waiting")
 		return answer(T.get(task.id) or task, clock, true)

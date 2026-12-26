@@ -26,6 +26,18 @@ function R.rows(id)
 	return nutria.storage.get("runs:" .. id) or {}
 end
 
+-- The runs whoever is held to the project `held` may read: a run is of the project its session
+-- is in, and stays there when its task moves. The user, held to none, reads all.
+function R.seen(id, held)
+	local out = {}
+	for _, row in R.rows(id) do
+		if not held or row.project == held then
+			table.insert(out, row)
+		end
+	end
+	return out
+end
+
 function R.find(id, once)
 	return (find(R.rows(id), once))
 end

@@ -238,6 +238,54 @@ return {
 		t.equal(w.kept["task:t1"], before)
 		t.equal(#w.tool("list", {}).tasks, 2)
 	end,
+	["an agent sees no run of the project a task was in before"] = function(t)
+		local w = W.new(t)
+		w.add()
+		w.look(TUESDAY)
+		w.settle(w.last(), "finished", "A secret of theirs")
+		-- Moved with its second run still going, which ends after.
+		w.look(TUESDAY + DAY)
+		local going = w.last()
+		w.tool("edit", { id = "t1", project = "other" })
+		local function seen()
+			return t.json({ w.tool("show", { id = "t1", runs = 50 }, W.other_agent), w.tool("list", {}, W.other_agent) })
+		end
+		local function theirs()
+			local all = seen()
+			for _, private in { "secret", "Finished", "Running", "c1", "c2" } do
+				t.ok(not string.find(all, private, 1, true), private)
+			end
+		end
+		theirs()
+		w.settle(going, "finished", "Another secret")
+		theirs()
+		-- The user sees every run, and the agent those of its project.
+		t.equal(#w.tool("show", { id = "t1" }).history, 2)
+		w.look(TUESDAY + 2 * DAY)
+		w.settle(w.last(), "finished", "Mine to read")
+		t.equal(w.last().options.project, "p2")
+		t.contains(seen(), "Mine to read")
+		t.ok(not string.find(seen(), "secret", 1, true))
+		t.equal(#w.tool("show", { id = "t1" }).history, 3)
+	end,
+	["a run whose start broke is not told in the project its task goes to"] = function(t)
+		local w = W.new(t)
+		w.add()
+		-- Its session started, and the answer was lost.
+		local start = w.api["chats.start"]
+		w.api["chats.start"] = function(a)
+			start(a)
+			error("the answer was lost")
+		end
+		w.look(TUESDAY)
+		w.api["chats.start"] = start
+		w.tool("edit", { id = "t1", project = "other" })
+		w.minutes(2)
+		w.settle(w.last(), "finished", "A secret of theirs")
+		t.equal(#w.order, 1)
+		t.equal(w.tool("show", { id = "t1" }).history[1].summary, "A secret of theirs")
+		t.equal(#w.tool("show", { id = "t1" }, W.other_agent).history, 0)
+	end,
 	["a project is known by its id, whatever it is called"] = function(t)
 		local w = W.new(t)
 		w.add()
