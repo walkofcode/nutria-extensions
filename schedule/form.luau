@@ -227,7 +227,7 @@ function F.draw(children, window, clock)
 	table.insert(children, {
 		t = "action",
 		key = "back",
-		icon = "chevron_down",
+		icon = if window.step == 2 then "arrow_up" else "close",
 		title = if window.step == 2 then pair("Back to what to ask", "Volver a qué pedir") else pair("Leave without saving", "Salir sin guardar"),
 		action = call(if window.step == 2 then "form_back" else "form_leave", { draft = n }),
 	})

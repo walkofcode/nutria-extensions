@@ -7,12 +7,15 @@ local TUESDAY = Zones.utc(2026, 6, 2, 12)
 
 
 local function published(t, w)
+	-- In each project it is on in: a project's section draws nothing published elsewhere.
 	local all = {}
-	for key, tree in w.published do
-		table.insert(all, tree)
+	for place, tree in w.published do
+		table.insert(all, place)
+		t.equal(tree, w.published['schedule/tasks {"project":"sample"}'])
 	end
-	t.equal(#all, 1)
-	return all[1]
+	table.sort(all)
+	t.equal(all, { 'schedule/tasks {"project":"other"}', 'schedule/tasks {"project":"sample"}' })
+	return w.published[all[1]]
 end
 
 return {
@@ -34,7 +37,7 @@ return {
 				t.ok(not string.find(now, word, 1, true), `{word} in {what}`)
 			end
 			t.ok(not string.find(now, "%d"), `a number in {what}`)
-			t.equal(w.run("render", { scope = { kind = "project", project = "sample" } }), nil)
+			t.equal(w.run("render", { scope = { kind = "project", project = "sample" } }), published(t, w))
 		end
 		w.tool("add", { name = "Tidy", text = "Tidy the notes", when = { kind = "days", at = { "08:00" } } }, W.agent)
 		same(true, "waiting")
@@ -78,6 +81,21 @@ return {
 			end
 		end
 		t.equal(names, { "Asked", "Sooner", "Later", "Off" })
+	end,
+	["a row says that the last run failed, until one ends well"] = function(t)
+		local w = W.new(t)
+		w.add({ name = "Tidy" })
+		local function row()
+			local one = w.find(w.window().tree, "t1")
+			return { one.icon, one.tone or "none" }
+		end
+		t.equal(row(), { "clock", "none" })
+		w.tool("run", { id = "t1", version = 1 })
+		w.settle(w.last(), "failed", "It stopped")
+		t.equal(row(), { "warning", "warning" })
+		w.tool("run", { id = "t1", version = 1 })
+		w.settle(w.last(), "finished", "Done")
+		t.equal(row(), { "clock", "none" })
 	end,
 	["a long list is drawn by pages"] = function(t)
 		local w = W.new(t)

@@ -3,6 +3,7 @@
 -- Nutria gives a handler what the drawing held, so what is pressed is what was read.
 
 local Clock = require("./clock")
+local Door = require("./door")
 local Form = require("./form")
 local L = require("./look")
 local Pages = require("./lib/pages")
@@ -27,7 +28,7 @@ local function fact(key, name, value)
 end
 
 local function back(key, title, args)
-	return button(key, title, "chevron_down", call("browse", args))
+	return button(key, title, "arrow_up", call("browse", args))
 end
 
 local function message(children, said)
@@ -69,8 +70,10 @@ local function row(entry, clock, projects)
 	if last then
 		table.insert(line, Words.join(pair("Last: ", "Última: "), Words.how[last.how] or Words.how.failed))
 	end
-	return button(task.id, Words.join(task.name, "\n", Words.listed(line, " · ")), ICONS[task.state],
-		call("browse", { view = "task", id = task.id }), if waits(task, live) then "warning" else nil)
+	-- A row has one icon: a last run that failed shows over a clock, never over what waits.
+	local failed = task.state == "on" and last ~= nil and last.how == "failed"
+	return button(task.id, Words.join(task.name, "\n", Words.listed(line, " · ")), if failed then "warning" else ICONS[task.state],
+		call("browse", { view = "task", id = task.id }), if failed or waits(task, live) then "warning" else nil)
 end
 
 -- The tasks as the list has them: those that wait for the user, those with a next run by its
@@ -135,7 +138,7 @@ local function draw_list(children, clock)
 		tone = "muted",
 		title = Words.join(pair("Hours of this machine: ", "Horas de esta máquina: "), clock.at(clock.now).zone),
 	})
-	table.insert(children, button("refresh", pair("Refresh", "Actualizar"), nil, call("browse", { view = "list" })))
+	table.insert(children, button("refresh", pair("Refresh", "Actualizar"), "clock", call("browse", { view = "list" })))
 end
 
 local function buttons(task, live)
@@ -178,7 +181,7 @@ end
 
 local function draw_task(children, task, clock)
 	local live, projects = T.live(task.id), T.projects()
-	table.insert(children, { t = "item", key = "name", title = task.name, emphasis = true, icon = ICONS[task.state],
+	table.insert(children, { t = "item", key = "name", title = task.name, emphasis = true,
 		note = Words.state[task.state], tone = if waits(task, live) then "warning" else nil })
 	for _, one in {
 		fact("when", pair("When", "Cuándo"), Words.when(clock, task.when)),
@@ -267,8 +270,7 @@ end
 function P.render(input)
 	local window = input.window
 	if type(window) ~= "table" or not window.open then
-		-- The door published for the machine stands.
-		return nil
+		return Door.tree()
 	end
 	return draw(window, input.scope)
 end
