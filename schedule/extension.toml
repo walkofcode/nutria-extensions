@@ -1,0 +1,97 @@
+# Schedule starts sessions by itself, at the hours a person chose. It runs on each machine for
+# the projects that machine has, and keeps its list there. What it publishes is a way in and
+# nothing else: any agent can read what an extension publishes.
+id = "schedule"
+name = "Schedule"
+description = { en = "Starts a session at its time with what you wrote, and shows how each one went.", es = "Empieza una sesión a su hora con lo que escribiste y muestra cómo terminó cada una." }
+version = "0.1.0"
+api = 1
+ui = 7
+level = "script"
+
+[placement]
+mode = "every"
+requires = { nutria = ">=0.2.6" }
+
+[permissions]
+chats = ["start"]
+needs_you = true
+
+[agent]
+guide = "agent.md"
+
+[[contributes.panel]]
+id = "tasks"
+title = { en = "Scheduled", es = "Programadas" }
+scope = "project"
+render = "render"
+
+[[jobs]]
+id = "look"
+run = "look"
+every = "1m"
+remember = true
+
+[[hooks]]
+event = "chat.settled"
+run = "settled"
+
+[[hooks]]
+event = "chat.removed"
+run = "forget"
+
+[[tools]]
+id = "list"
+run = "tool_list"
+description = { en = "List the scheduled tasks, with their next and last run.", es = "Listar las tareas programadas, con su próxima y su última ejecución." }
+args = { project = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "show"
+run = "tool_show"
+description = { en = "Show a task: its whole text, its version and its last runs.", es = "Mostrar una tarea: su texto completo, su versión y sus últimas ejecuciones." }
+args = { id = "text", runs = "number or nothing" }
+writes = "no"
+
+[[tools]]
+id = "add"
+run = "tool_add"
+description = { en = "Add a task. One added by an agent waits until the user turns it on.", es = "Añadir una tarea. La que añade un agente espera a que la persona la active." }
+args = { name = "text", text = "text", when = "anything", project = "text or nothing", agent = "text or nothing", model = "text or nothing", effort = "text or nothing", mode = "text or nothing", worktree = "true or false or nothing", late = "text or nothing" }
+writes = "yes"
+
+[[tools]]
+id = "edit"
+run = "tool_edit"
+description = { en = "Change a task. One changed by an agent waits until the user turns it on.", es = "Cambiar una tarea. La que cambia un agente espera a que la persona la active." }
+args = { id = "text", version = "number or nothing", name = "text or nothing", text = "text or nothing", when = "anything or nothing", project = "text or nothing", agent = "text or nothing", model = "text or nothing", effort = "text or nothing", mode = "text or nothing", worktree = "true or false or nothing", late = "text or nothing" }
+writes = "yes"
+
+[[tools]]
+id = "pause"
+run = "tool_pause"
+description = { en = "Pause a task.", es = "Pausar una tarea." }
+args = { id = "text" }
+writes = "yes"
+
+[[tools]]
+id = "resume"
+run = "tool_resume"
+description = { en = "Turn a task on, naming the version that was read. An agent can only ask for it.", es = "Activar una tarea indicando la versión que se leyó. Un agente solo puede pedirlo." }
+args = { id = "text", version = "number or nothing" }
+writes = "yes"
+
+[[tools]]
+id = "run"
+run = "tool_run"
+description = { en = "Run a task now, naming the version that was read. Only the user can.", es = "Ejecutar una tarea ahora indicando la versión que se leyó. Solo puede la persona." }
+args = { id = "text", version = "number or nothing" }
+writes = "yes"
+
+[[tools]]
+id = "remove"
+run = "tool_remove"
+description = { en = "Remove a task and its history.", es = "Quitar una tarea y su historial." }
+args = { id = "text" }
+writes = "yes"
