@@ -28,8 +28,8 @@ function W.new(t, settings, storage)
 		t.equal(w.run("render",{}),door)
 		t.equal(ext.published("voice/history"),nil)
 	end
-	function w.receive(id,days)
-		t.equal(w.run("receive",{id=id,file="file"..id,destination="dest",seconds=32,
+	function w.receive(id,days,title)
+		t.equal(w.run("receive",{id=id,chat_title=title,file="file"..id,destination="dest",seconds=32,
 			created=os.time()-(days or 0)*86400}),id)
 		check()
 	end

@@ -26,6 +26,9 @@ end
 local function detail(children, row, project)
 	table.insert(children, action("back", pair("Back to history","Volver al historial"), call("browse")))
 	table.insert(children, { t = "item", key = "when", title = project .. " · " .. stamp(row), note = Q.words[row.state] })
+	if row.chat_title then
+		table.insert(children, { t = "item", key = "chat", title = row.chat_title })
+	end
 	if row.file then
 		table.insert(children, { t = "audio", key = "audio", file = row.file, seconds = row.seconds or 0,
 			label = pair("Recording","Grabación"), fallback = { t = "item",
