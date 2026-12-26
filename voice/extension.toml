@@ -1,0 +1,112 @@
+id = "voice"
+name = "Voice"
+description = { en = "Dictate with Hex and keep a private history by project.", es = "Dicta con Hex y guarda un historial privado por proyecto." }
+version = "0.1.0"
+api = 1
+ui = 7
+level = "script"
+
+[placement]
+mode = "every"
+requires = { nutria = ">=0.2.4" }
+
+[permissions]
+capture = ["audio"]
+files = { limit_mb = 1024 }
+programs = ["hex"]
+
+[[programs]]
+id = "hex"
+name = "Hex"
+app = { identifier = "anomaly.hex", team = "5NZ4Q7NXJ4", file = "Contents/MacOS/hex" }
+minutes = 30
+calls = [
+  ["transcribe", "--json", "{file}"],
+  ["transcribe", "--json", "--model", "{word}", "{file}"],
+  ["transcribe", "--json", "--language", "{word}", "{file}"],
+  ["transcribe", "--json", "--model", "{word}", "--language", "{word}", "{file}"],
+  ["model", "list", "--json"],
+]
+
+[[contributes.capture]]
+id = "dictate"
+kind = "audio"
+title = { en = "Dictate", es = "Dictar" }
+run = "receive"
+max_minutes = 30
+
+[[contributes.panel]]
+id = "history"
+title = { en = "Voice", es = "Voice" }
+scope = "project"
+render = "render"
+
+[[jobs]]
+id = "queue"
+run = "resume"
+every = "1m"
+
+[[jobs]]
+id = "retention"
+run = "expire"
+every = "24h"
+remember = true
+
+[settings.days]
+type = "text"
+label = { en = "Keep audio for this many days", es = "Días que se guarda el audio" }
+description = { en = "0 keeps it forever. Text stays until you delete it.", es = "0 lo guarda para siempre. El texto se conserva hasta que lo borres." }
+choices = "days"
+default = "30"
+
+[settings.model]
+type = "text"
+label = { en = "Hex model", es = "Modelo de Hex" }
+description = { en = "Leave blank to use the selected model in Hex.", es = "Deja en blanco para usar el modelo seleccionado en Hex." }
+default = ""
+
+[settings.language]
+type = "text"
+label = { en = "Language code", es = "Código de idioma" }
+description = { en = "For example, en or es. Leave blank to let Hex decide.", es = "Por ejemplo, en o es. Deja en blanco para que Hex lo detecte." }
+default = ""
+
+[[tools]]
+id = "list"
+run = "tool_list"
+for = "user"
+description = { en = "List recordings", es = "Listar grabaciones" }
+args = { project = "text", after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "search"
+run = "tool_search"
+for = "user"
+description = { en = "Search transcripts", es = "Buscar transcripciones" }
+args = { project = "text", text = "text", after = "text or nothing" }
+writes = "no"
+
+[[tools]]
+id = "read"
+run = "tool_read"
+for = "user"
+description = { en = "Read a recording", es = "Leer una grabación" }
+args = { project = "text", id = "text" }
+writes = "no"
+
+[[tools]]
+id = "transcribe"
+run = "tool_transcribe"
+for = "user"
+description = { en = "Transcribe again", es = "Volver a transcribir" }
+args = { project = "text", id = "text" }
+writes = "yes"
+
+[[tools]]
+id = "delete"
+run = "tool_delete"
+for = "user"
+description = { en = "Delete audio or history with confirmation", es = "Borrar audio o historial con confirmación" }
+args = { project = "text", id = "text or nothing", what = "text", confirm = "true or false" }
+writes = "yes"
