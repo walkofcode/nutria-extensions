@@ -9,10 +9,14 @@ and language blank to use its defaults, or enter a model identifier and a langua
 as `es`. After three failed attempts, choose **Transcribe again**. If Hex is unavailable,
 you can still open the history.
 
-Voice requests audio capture to receive dictation, private files to keep up to 1 GiB of audio,
+Voice requests audio capture to receive dictation, private files to keep up to 2 GB of audio,
 and permission to run Hex. Audio expires after 30 days by default. Choose 7, 30 or 90 days,
 or 0 to keep it indefinitely. Failed recordings stay available for retry. Text stays until you
 delete it. A warning at about 80% of the 16 MiB storage limit offers to remove the oldest month.
+
+After you restore a backup, recordings newer than it stay in the history without their text:
+open one and choose **Transcribe again**. The text of older recordings comes back with the backup,
+which holds no audio.
 
 ## Terminal
 
