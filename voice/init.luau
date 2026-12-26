@@ -5,7 +5,7 @@ local handlers = require("./panel")
 
 handlers.receive = Q.receive
 handlers.finished = Q.finished
-handlers.resume = Q.resume
+handlers.resume = Q.tick
 handlers.expire = M.expire
 
 function handlers.days()

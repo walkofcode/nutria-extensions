@@ -7,6 +7,35 @@ return {
 		w.run("resume",{})
 		t.equal(w.storage()[key],nil)
 	end,
+	["a recording newer than the restored backup is in the history, and is transcribed when asked"] = function(t)
+		local w = W.new(t)
+		w.files = {
+			{id="a",recording="a",destination="dest",seconds=7,created=os.time(),held=true,taken=false},
+			{id="b",recording="b",destination="dest",seconds=7,created=os.time(),held=false,taken=false},
+		}
+		w.run("resume",{})
+		w.run("resume",{})
+		local listed = w.run("tool_list",{args={project="sample"}}).items
+		t.equal(#listed,1)
+		t.equal(listed[1].state,"held")
+		t.equal(#w.starts,0)
+		w.run("tool_transcribe",{args={project="sample",id="a"}})
+		t.equal(w.starts[1].file,"a")
+		w.finish("finished",'{"status":"ok","text":"found"}')
+		w.run("resume",{})
+		t.equal(w.read("a").text,"found")
+		t.equal(#w.starts,1)
+	end,
+	["a held recording can be deleted without transcribing it"] = function(t)
+		local w = W.new(t)
+		w.files = {{id="a",recording="a",destination="dest",seconds=7,created=os.time(),held=true}}
+		w.run("resume",{})
+		w.run("tool_delete",{args={project="sample",id="a",what="recording",confirm=true}})
+		t.ok(w.deleted.a)
+		w.files = {}
+		w.run("resume",{})
+		t.equal(#w.run("tool_list",{args={project="sample"}}).items,0)
+	end,
 	["a full month rolls over before a pending transcript exceeds the host limit"] = function(t)
 		local month = "history:dest:" .. os.date("!%Y-%m") .. ":0001"
 		local rows = {}

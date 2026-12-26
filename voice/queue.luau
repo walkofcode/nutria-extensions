@@ -15,6 +15,7 @@ Q.words = {
 	unsupported = pair("Unsupported Hex response", "Respuesta de Hex incompatible"),
 	failed = pair("Hex could not transcribe this audio", "Hex no pudo transcribir este audio"),
 	settings = pair("Check the Hex model and language", "Revisa el modelo y el idioma de Hex"),
+	held = pair("Not transcribed after a restore", "Sin transcribir desde que se restauró una copia"),
 	deleted = pair("Audio deleted", "Audio borrado"),
 }
 
@@ -51,6 +52,19 @@ local function line()
 	end
 	table.sort(keys)
 	return keys
+end
+
+-- A restore can leave audio on disk that is newer than this storage. Nutria
+-- holds it and tells nobody, so only the history can show it. It waits for the
+-- person: what they restored may be older on purpose.
+local function recover()
+	for _, file in nutria.files.list() do
+		if file.held and file.recording and not H.find(file.destination, file.id, file.created) then
+			H.put({ id = file.recording, file = file.id, destination = file.destination,
+				seconds = file.seconds, created = file.created, state = "held",
+				queue = "held:" .. file.id, version = 0, tries = 0 })
+		end
+	end
 end
 
 -- In-flight calls are also retried here. The host answers busy until it
@@ -126,6 +140,11 @@ end
 
 function Q.resume()
 	Q.write(advance)
+end
+
+function Q.tick()
+	Q.write(recover)
+	Q.resume()
 end
 
 function Q.finished(args)

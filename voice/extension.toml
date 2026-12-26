@@ -12,7 +12,7 @@ requires = { nutria = ">=0.2.4" }
 
 [permissions]
 capture = ["audio"]
-files = { limit_mb = 1024 }
+files = { limit_mb = 2048 }
 programs = ["hex"]
 
 [[programs]]
