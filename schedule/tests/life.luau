@@ -290,6 +290,50 @@ return {
 		w.look(TUESDAY + DAY)
 		t.equal(#w.order, 1)
 	end,
+	["one that waits for a place and is given another time runs then, and only then"] = function(t)
+		local w = W.new(t)
+		w.most_open = 0
+		w.add({ when = { kind = "once", date = "2026-06-02", at = "08:00" } })
+		w.look(TUESDAY)
+		t.equal(rows(w)[1].how, "waiting")
+		w.tool("edit", { id = "t1", when = { kind = "once", date = "2026-06-03", at = "08:00" } })
+		w.most_open = 3
+		w.minutes(3)
+		t.equal(#w.order, 0)
+		t.equal({ rows(w)[1].how, rows(w)[1].why }, { "skipped", "changed" })
+		w.look(TUESDAY + DAY)
+		t.equal({ #w.order, w.last().options.due }, { 1, TUESDAY + DAY })
+		w.settle(w.last(), "finished", "ok")
+		w.look(TUESDAY + 2 * DAY)
+		t.equal({ #w.order, w.get("task:t1").state }, { 1, "done" })
+	end,
+	["one that waits for a place starts with the text it was given meanwhile"] = function(t)
+		local w = W.new(t)
+		w.most_open = 0
+		w.add({ when = { kind = "once", date = "2026-06-02", at = "08:00" } })
+		w.look(TUESDAY)
+		w.tool("edit", { id = "t1", text = "Something else" })
+		w.most_open = 3
+		w.minutes(3)
+		t.equal(#w.order, 1)
+		t.contains(w.last().options.message, "Something else")
+	end,
+	["given another time as it starts: what started is shown as going"] = function(t)
+		local w = W.new(t)
+		w.add({ when = { kind = "once", date = "2026-06-02", at = "08:00" } })
+		local start = w.api["chats.start"]
+		w.api["chats.start"] = function(a)
+			local answer = start(a)
+			w.api["chats.start"] = start
+			w.tool("edit", { id = "t1", when = { kind = "once", date = "2026-06-02", at = "09:00" } })
+			w.run("look", {})
+			return answer
+		end
+		w.look(TUESDAY)
+		t.equal({ #w.order, rows(w)[1].how, rows(w)[1].chat }, { 1, "going", "c1" })
+		w.look(TUESDAY + 3600)
+		t.equal({ #w.order, rows(w)[1].why }, { 1, "previous" })
+	end,
 	["what passed with the extension off in its project is not missed"] = function(t)
 		local w = W.new(t)
 		w.add()

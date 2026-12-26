@@ -6,7 +6,7 @@
 --   seen    the last occasion attended, or the moment the task was turned on
 --   label   that occasion's date and hour
 --   next    the first occasion after it, worked out in the zone `tag`
---   run     the run going: { once, at, from, how, why, first, chat, by_hand, project }
+--   run     the run going: { once, at, from, how, why, first, chat, by_hand, project, timed }
 --   fails   the runs that failed in a row
 --   told    the failure last said in Needs you, and `item` its line there
 --   away    the extension was off in the task's project
@@ -156,8 +156,9 @@ function L.attempt(id, clock)
 	if run.by_hand then
 		-- What was pressed was one version.
 		counts = task.v == run.by_hand
-	elseif task.project ~= run.project then
-		-- It may have its session already, in the project the task was in.
+	elseif task.timed ~= run.timed or task.project ~= run.project then
+		-- Given another time while it waited, it runs then and not now too. And one that may have
+		-- its session already has it in the project the task was in.
 		counts = false
 	end
 	if not text or not counts or not T.may_run(task) then
@@ -300,6 +301,7 @@ local function attend(id, task, at, label, clock)
 				how = "starting",
 				first = clock.now,
 				project = task.project,
+				timed = task.timed,
 			}
 			begun = true
 		end

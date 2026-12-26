@@ -21,6 +21,8 @@ local TEXT_BYTES = 16 * 1024
 local ALL_BYTES = 4 * 1024 * 1024
 local NAME_CHARS = 80
 
+-- `timed` is the version its hours are from: what waits to start from other hours is left out.
+
 -- What of a task is written by whoever makes it, besides its text and when.
 local OPTIONS = { "agent", "model", "effort", "mode", "worktree", "late" }
 
@@ -253,7 +255,7 @@ function T.add(given, by_agent, clock)
 		return nil, why
 	end
 	f.id = id
-	f.v = 1
+	f.v, f.timed = 1, 1
 	f.made = clock.now
 	f.agent_made = by_agent or nil
 	f.state = if by_agent then "waiting" else "on"
@@ -300,6 +302,7 @@ function T.edit(id, given, by_agent, version, clock)
 	end
 	f.id, f.made, f.agent_made = id, was.made, was.agent_made
 	f.v = was.v + 1
+	f.timed = if other_time then f.v else was.timed
 	if by_agent then
 		f.state = "waiting"
 		f.on = was.on
