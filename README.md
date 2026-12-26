@@ -87,9 +87,12 @@ it written down. Answer the box it came from when you can, from any handler:
 
 `limit_mb` is 1 to 10240, and the person sees it before installing. `nutria.files.list()`,
 `info(id)`, `usage()` and `delete(id)` are all a script can do: it never reads the bytes. A
-program gets a file by its id, and the `audio` element of a panel plays one. Files are kept by
-project: `nutria.projects()` gives each one's `id`, `project` (its name now) and `enabled`. Keep
-what you store by that id, which a rename does not change.
+program gets a file by its id, and a panel plays one with
+`{ t = "audio", file = id, seconds = 42, label = …, fallback = … }`. An app too old for it shows
+the `fallback` instead. Nothing is read until the person presses play.
+
+Files are kept by project: `nutria.projects()` gives each one's `id`, `project` (its name now) and
+`enabled`. Keep what you store by that id, which a rename does not change.
 
 Files are not in Nutria's backups, and your storage is. After a restore a file can be missing, so
 ask before you use one. Uninstalling deletes them, and so does removing their project.
