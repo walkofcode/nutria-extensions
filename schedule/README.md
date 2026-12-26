@@ -18,7 +18,8 @@ month, or once. Its agent, model, effort and mode are the project's unless you c
 
 A run is left out, and the history says why, when the one before it has not ended, when the
 machine has had three of these sessions under way for an hour, or when 20 started in 24 hours.
-Both limits are the machine's, and you can change them in the extension's settings.
+Both limits are the machine's, and you can change them in the extension's settings. A run that waits
+for a place is also left out if you give the task another time or project.
 
 If the machine was off, a missed run happens once when it is back, however many were missed. A
 task can leave out a run that is more than an hour late. After you restore a backup nothing starts
