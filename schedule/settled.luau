@@ -34,6 +34,10 @@ function D.settled(told, clock)
 	end
 	local under_way = T.live(id).run
 	local ours = under_way ~= nil and under_way.once == once
+	if ours and under_way.long and how ~= "failed" then
+		-- It was said that it goes on: that is over. A failure says its own in its place.
+		T.settle_item(id)
+	end
 	Runs.put(id, once, function(row)
 		if not row and not ours then
 			return nil
@@ -97,13 +101,18 @@ function D.forget(chat)
 					end
 					return now
 				end)
+				local long
 				T.keep(id, function(live)
 					if not live.run or live.run.once ~= row.once then
 						return nil
 					end
+					long = live.run.long
 					live.run = nil
 					return live
 				end)
+				if long then
+					T.settle_item(id)
+				end
 				T.mark(id)
 			end
 		end

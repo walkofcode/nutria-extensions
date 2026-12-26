@@ -334,6 +334,22 @@ return {
 		w.look(TUESDAY + 3600)
 		t.equal({ #w.order, rows(w)[1].why }, { 1, "previous" })
 	end,
+	["one that goes on for a day is said once, until it ends"] = function(t)
+		for _, how in { "finished", "closed", "needs_you" } do
+			local w = W.new(t)
+			w.add()
+			w.look(TUESDAY)
+			w.look(TUESDAY + DAY - 60)
+			t.equal(needs(w), {})
+			w.minutes(3)
+			t.equal(#needs(w), 1)
+			t.contains(needs(w)[1], "Tidy")
+			t.ok(not string.find(needs(w)[1], "notes"))
+			t.equal({ #w.order, #w.closed }, { 1, 0 })
+			w.settle(w.last(), how, "")
+			t.equal({ needs(w), w.made_items }, { {}, 1 }, how)
+		end
+	end,
 	["what passed with the extension off in its project is not missed"] = function(t)
 		local w = W.new(t)
 		w.add()

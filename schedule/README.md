@@ -28,6 +28,9 @@ until you choose **Continue** in Nutria, and what was due before that is written
 The history holds the last 50 runs of each task. When all of it takes more than 8 MiB, the oldest
 summaries go first.
 
+A run still going after a day is said once in Needs you, since the task does not start again until
+its session ends.
+
 ## Terminal and agents
 
 Use `ext call schedule/list` with your Nutria CLI, and `show`, `add`, `edit`, `pause`, `resume`,
