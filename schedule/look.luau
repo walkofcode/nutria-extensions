@@ -6,7 +6,7 @@
 --   seen    the last occasion attended, or the moment the task was turned on
 --   label   that occasion's date and hour
 --   next    the first occasion after it, worked out in the zone `tag`
---   run     the run going: { once, at, from, how, why, first, chat, by_hand, project, timed }
+--   run     the run going: { once, at, from, how, why, first, chat, by_hand, project, timed, long }
 --   fails   the runs that failed in a row
 --   told    the failure last said in Needs you, and `item` its line there
 --   away    the extension was off in the task's project
@@ -26,6 +26,9 @@ local TRIED_FOR = 3600
 local LATE = 300
 
 local TOO_LATE = 3600
+
+-- Past this a run still going is said, once: it may have stopped where Nutria can't tell.
+local LONG = 86400
 
 -- What a session started by a task is told before the task's own text.
 local INTRODUCTION = [[This is a scheduled task. It started by itself and nobody is looking at it now.
@@ -101,6 +104,23 @@ function L.failed(id, once)
 			return now
 		end)
 	end
+end
+
+-- Says that a run goes on, and that the task does not start again meanwhile. Only the user
+-- can tell a session that works from one that never ends, so nothing is done to it.
+function L.goes_on(id, run)
+	local task = T.get(id)
+	if not task then
+		return
+	end
+	T.tell(id, `Scheduled task “{task.name}” has been running for a day. It does not start again until that session ends. Open Scheduled to look at it.`)
+	T.keep(id, function(live)
+		if not live.run or live.run.once ~= run.once then
+			return nil
+		end
+		live.run.long = true
+		return live
+	end)
 end
 
 -- The day's sessions are used up: it is said once, until there can be more.
@@ -354,6 +374,9 @@ local function look_at(id, clock, projects, tag)
 		return
 	end
 	local run = live.run
+	if run and run.how == "going" and not run.long and clock.now - (run.first or run.at) >= LONG then
+		L.goes_on(id, run)
+	end
 	local trying = run and (run.how == "starting" or run.how == "waiting")
 	local due = not (live.next and live.tag == tag and clock.now < live.next)
 	if not due and not trying then
