@@ -35,7 +35,8 @@ starts is what you read.
 
     ext call schedule/add --args '{"project":"sample","name":"Check the links","text":"Look for broken links in docs/ and list them.","when":{"kind":"days","days":["mon","thu"],"at":["08:00"]}}'
 
-An agent reaches only the tasks of its session's project. One that it adds, changes or resumes
+An agent reaches only the tasks of its session's project, and of one that came from another
+project only the runs it had since. One that it adds, changes or resumes
 waits until you read it and turn it on in the section. It can pause or remove a task, and never
 run one. Agents see only the way into the section and whether something there waits for you.
 

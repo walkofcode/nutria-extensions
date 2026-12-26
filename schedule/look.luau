@@ -6,7 +6,7 @@
 --   seen    the last occasion attended, or the moment the task was turned on
 --   label   that occasion's date and hour
 --   next    the first occasion after it, worked out in the zone `tag`
---   run     the run going: { once, at, from, how, why, first, chat, by_hand }
+--   run     the run going: { once, at, from, how, why, first, chat, by_hand, project }
 --   fails   the runs that failed in a row
 --   told    the failure last said in Needs you, and `item` its line there
 --   away    the extension was off in the task's project
@@ -58,7 +58,7 @@ end
 -- Ends the run under way as one that did not go.
 local function over(id, run, how, why, note)
 	Runs.put(id, run.once, function(row)
-		row = row or { at = run.at }
+		row = row or { at = run.at, project = run.project }
 		row.how, row.why, row.note = how, why, note
 		return row
 	end)
@@ -138,7 +138,7 @@ function L.attempt(id, clock)
 		return nil
 	end
 	Runs.put(id, run.once, function(row)
-		row = row or { at = run.at }
+		row = row or { at = run.at, project = run.project }
 		if row.how and row.how ~= "starting" and row.how ~= "waiting" then
 			return nil
 		end
@@ -156,6 +156,9 @@ function L.attempt(id, clock)
 	if run.by_hand then
 		-- What was pressed was one version.
 		counts = task.v == run.by_hand
+	elseif task.project ~= run.project then
+		-- It may have its session already, in the project the task was in.
+		counts = false
 	end
 	if not text or not counts or not T.may_run(task) then
 		over(id, run, "skipped", "changed")
@@ -177,9 +180,12 @@ function L.attempt(id, clock)
 		worktree = task.worktree,
 	})
 	if ok and type(answer) == "table" and answer.chat then
-		-- Its end may have been told already: then that stands.
+		-- Its end may have been told already: then that stands. One left out meanwhile, because
+		-- the task changed as it started, did start.
+		local left_out = false
 		Runs.put(id, run.once, function(row)
-			if not row or (row.how ~= "starting" and row.how ~= "waiting") then
+			left_out = row ~= nil and row.how == "skipped" and row.why == "changed"
+			if not row or (row.how ~= "starting" and row.how ~= "waiting" and not left_out) then
 				return nil
 			end
 			row.how, row.why, row.chat, row.v = "going", nil, answer.chat, task.v
@@ -187,6 +193,9 @@ function L.attempt(id, clock)
 			return row
 		end)
 		T.keep(id, function(live)
+			if left_out and not live.run then
+				live.run = Store.copy(run)
+			end
 			local now = live.run
 			if not now or now.once ~= run.once or (now.how ~= "starting" and now.how ~= "waiting") then
 				return nil
@@ -200,7 +209,7 @@ function L.attempt(id, clock)
 	if code == "before_restore" then
 		local line = answer.continued_at or run.at
 		Runs.put(id, run.once, function(row)
-			row = row or { at = run.at }
+			row = row or { at = run.at, project = run.project }
 			-- The one row stands for all that were due up to then.
 			row.from = if run.from and run.from < run.at then run.from else nil
 			return row
@@ -267,7 +276,7 @@ local function attend(id, task, at, label, clock)
 	local from = live.next
 	if before and (before.how == "going" or before.how == "needs_you") then
 		Runs.put(id, once, function(row)
-			return row or { at = at, how = "skipped", why = "previous" }
+			return row or { at = at, how = "skipped", why = "previous", project = task.project }
 		end)
 	elseif before and before.why == "held" then
 		-- One line stands for all that wait for Continue.
@@ -284,7 +293,14 @@ local function attend(id, task, at, label, clock)
 		end
 		now.seen, now.label = at, label
 		if not now.run or (before and now.run.once == before.once and before.why == "held") then
-			now.run = { once = once, at = at, from = from, how = "starting", first = clock.now }
+			now.run = {
+				once = once,
+				at = at,
+				from = from,
+				how = "starting",
+				first = clock.now,
+				project = task.project,
+			}
 			begun = true
 		end
 		return now
@@ -312,7 +328,14 @@ function L.run_now(id, version, clock)
 		if live.run then
 			return nil
 		end
-		live.run = { once = once, at = clock.now, how = "starting", first = clock.now, by_hand = version }
+		live.run = {
+			once = once,
+			at = clock.now,
+			how = "starting",
+			first = clock.now,
+			by_hand = version,
+			project = task.project,
+		}
 		return live
 	end)
 	if not began then

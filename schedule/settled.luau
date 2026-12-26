@@ -38,7 +38,7 @@ function D.settled(told, clock)
 		if not row and not ours then
 			return nil
 		end
-		row = row or { at = under_way.at }
+		row = row or { at = under_way.at, project = under_way.project }
 		if row.how and not gives_way(row.how, how) then
 			return nil
 		end
