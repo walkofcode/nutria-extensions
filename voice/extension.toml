@@ -8,7 +8,7 @@ level = "script"
 
 [placement]
 mode = "every"
-requires = { nutria = ">=0.2.4" }
+requires = { nutria = ">=0.2.5" }
 
 [permissions]
 capture = ["audio"]
