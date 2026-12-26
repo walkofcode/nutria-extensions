@@ -13,6 +13,7 @@ function W.new(t, settings, storage)
 		["captures.say"] = function() end,
 		["captures.text"] = function(a) if w.stop then error("stopped") end table.insert(w.texts,a) end,
 		["captures.fail"] = function(a) table.insert(w.failures,a) end,
+		["files.list"] = function() return w.files or {} end,
 		["files.info"] = function() return {} end,
 		["files.delete"] = function(a) w.deleted[a.id] = true end,
 	}
