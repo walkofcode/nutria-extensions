@@ -4,7 +4,7 @@ name: Publish
 
 on:
   push:
-    tags: ["changes-v*", "linear-v*", "list-*"]
+    tags: ["changes-v*", "linear-v*", "voice-v*", "list-*"]
 
 # One at a time: each list is made from the one before it.
 concurrency:
