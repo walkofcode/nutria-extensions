@@ -23,6 +23,8 @@ local function result(endRun)
 	if endRun.ended ~= "finished" then
 		return if Q.words[endRun.ended] then endRun.ended else "failed"
 	end
+	-- Hex ends with this code when it hears no speech.
+	if endRun.code == 4 then return "empty", "" end
 	if endRun.code ~= 0 then return "failed" end
 	local ok, data = pcall(json.decode, endRun.stdout)
 	if not ok or type(data) ~= "table" or type(data.status) ~= "string" then return "unsupported" end

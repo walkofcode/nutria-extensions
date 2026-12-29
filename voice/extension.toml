@@ -1,7 +1,7 @@
 id = "voice"
 name = "Voice"
 description = { en = "Dictate with Hex and keep a private history by project.", es = "Dicta con Hex y guarda un historial privado por proyecto." }
-version = "0.1.0"
+version = "0.1.1"
 api = 1
 ui = 7
 level = "script"

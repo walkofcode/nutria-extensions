@@ -11,6 +11,19 @@ return {
 		t.equal(#w.failures,2)
 		t.equal(w.deleted.filea,true)
 	end,
+	["a recording with no speech ends at once as nothing heard, and another error is tried again"] = function(t)
+		local w = W.new(t)
+		w.receive("a")
+		w.finish("finished",'{"status":"error","message":"no speech was heard in the file; nothing to print"}',4)
+		t.equal(#w.starts,1)
+		t.equal(w.texts[1],{id="a",text=""})
+		t.equal(#w.failures,0)
+		t.equal(w.read("a").state,"empty")
+		w.receive("b")
+		w.finish("finished",'{"status":"error","message":"sample"}',1)
+		t.equal(#w.starts,3)
+		t.equal(#w.texts,1)
+	end,
 	["restart while busy, after delivery and after a result preserves order"] = function(t)
 		local w = W.new(t,{language="es",model="sample"})
 		w.busy = true

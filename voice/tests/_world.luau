@@ -34,8 +34,8 @@ function W.new(t, settings, storage)
 			created=os.time()-(days or 0)*86400}),id)
 		check()
 	end
-	function w.finish(ended,stdout)
-		local a = {tag=w.starts[#w.starts].tag,ended=ended,stdout=stdout or "",code=0,stderr="private error"}
+	function w.finish(ended,stdout,code)
+		local a = {tag=w.starts[#w.starts].tag,ended=ended,stdout=stdout or "",code=code or 0,stderr="private error"}
 		w.busy = false
 		w.run("finished",a)
 		check()
