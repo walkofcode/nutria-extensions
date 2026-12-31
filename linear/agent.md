@@ -17,17 +17,10 @@ instead of `--args`. The call prints what Linear answers, or fails with Linear's
 The tools below are the ones Linear lists. Linear may add or change them: when a name is not
 found, read this guide again with `{nutria} ext guide linear`.
 
-For an issue discussion, call `linear/mcp` with `list_comments` and the issueId.
-Use `save_comment` with issueId and body, adding parentId for a threaded reply or
-the existing comment id for an edit. Check the listed schema before writing.
-
-Read an issue with `get_issue`. Use `save_issue` through `linear/mcp` with its id
-and only the changes to title, description, labels, project, milestone, cycle,
-estimate or due date. Choose a milestone belonging to the selected project.
-
-Use `get_issue` with relations included and `list_issues` with parentId for
-sub-issues. Use `save_issue` with parentId for a child, or with blocks, blockedBy,
-relatedTo or duplicateOf for links. These are calls through `linear/mcp`.
+For the full argument schema and description of a listed tool, run
+`{nutria} ext call linear/schema --args '{"tool":"<name>"}'`.
+Check the schema before writing. For edits, send only the fields to change.
+Choose a milestone belonging to the selected project.
 
 Search all visible issues with `{nutria} ext call linear/search --args '{"text":"map","mine":true}'`.
 Optional project and milestone take names. State accepts a workflow name or triage,

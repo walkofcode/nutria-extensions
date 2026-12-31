@@ -22,6 +22,10 @@ local function key(account)
 	return `mcp-tools/{account}`
 end
 
+local function index_key(account)
+	return `mcp-index/{account}`
+end
+
 local function kept(account)
 	return nutria.storage.get(key(account))
 end
@@ -74,6 +78,16 @@ local function read_list()
 	return tools
 end
 
+local function index(account, listed)
+	local names = {}
+	for _, tool in listed.tools do
+		names[tool.name] = tool.readOnlyHint == true
+	end
+	local small = { read_at = listed.read_at, names = names }
+	nutria.storage.set(index_key(account), small)
+	return small
+end
+
 -- The account's list: the one kept while it is under a day old, unless `again`; otherwise
 -- read now. A read that fails keeps the old list, and gives why as well.
 local function list(account, again)
@@ -87,17 +101,29 @@ local function list(account, again)
 	end
 	local new = { read_at = os.time(), tools = tools }
 	nutria.storage.set(key(account), new)
-	return new, nil
+	local small = index(account, new)
+	return new, nil, small
 end
 
--- The tool `name` in `listed`, if it is there.
-local function find(listed, name)
-	for _, tool in (listed and listed.tools or {}) do
-		if tool.name == name then
-			return tool
-		end
+-- Older installs have only the full list. Build the index once on upgrade.
+local function lookup(account, name)
+	local small = nutria.storage.get(index_key(account))
+	if not small or os.time() - small.read_at >= DAY then
+		local listed, why, fresh = list(account, false)
+		if not listed then return nil, why end
+		small = fresh or small or index(account, listed)
 	end
-	return nil
+	return small.names[name]
+end
+
+local function schema(account, name, again)
+	needs_key()
+	local listed, why = list(account, again)
+	if not listed or (again and why) then error(why, 0) end
+	for _, tool in listed.tools do
+		if tool.name == name then return tool end
+	end
+	error(`Linear has no tool {name}: \`{nutria.cli()} ext guide linear\` lists them`, 0)
 end
 
 -- What an agent reads of a call's result: its text parts, and one line for each other part.
@@ -117,16 +143,10 @@ end
 -- Calls `name` with `arguments` for `account`: what it says, or an error with it.
 local function call(account, name, arguments)
 	needs_key()
-	local listed, why = list(account, false)
-	if not listed then
-		error(why, 0)
-	elseif not find(listed, name) then
-		listed, why = list(account, true)
-		if why then
-			error(why, 0)
-		elseif not find(listed, name) then
-			error(`Linear has no tool {name}: \`{nutria.cli()} ext guide linear\` lists them`, 0)
-		end
+	local hint, why = lookup(account, name)
+	if why then error(why, 0) end
+	if hint == nil then
+		schema(account, name, true)
 	end
 	local sent, result = pcall(nutria.mcp.call, {
 		url = URL,
@@ -146,7 +166,7 @@ end
 
 return {
 	list = list,
-	find = find,
+	lookup = lookup,
+	schema = schema,
 	call = call,
-	kept = kept,
 }

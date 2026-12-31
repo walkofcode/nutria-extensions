@@ -1,5 +1,10 @@
 # Linear
 
+## 0.4.6
+
+- The guide lists Linear’s current tools and shows how to read an issue with its comments. Use `linear/schema` for individual argument schemas.
+- Calls and Manual approval checks now read a small index of names and read-only marks.
+
 ## 0.4.5
 
 - Nothing changes in what Linear does. The pieces it has in common with other extensions now come from a library they share.
